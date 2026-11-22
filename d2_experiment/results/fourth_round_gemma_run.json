@@ -1,0 +1,216 @@
+{
+  "probe": {
+    "scorer": {
+      "model_kind": "gemma4",
+      "model_config_sha256": "33b10c02df3c2e8536cf323d29d53262aaa2f4d11dbe19bc729373fbe90295d4",
+      "tokenizer_config_sha256": "9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633",
+      "tokenizer_json_sha256": "91d9cf86906f78e197021fda88214d448e5c120665d0243a8e776e046986c6bc",
+      "model_weights_manifest": {
+        "hf_repo": "google/gemma-4-E4B-it",
+        "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+        "sha256": {
+          "config.json": "33b10c02df3c2e8536cf323d29d53262aaa2f4d11dbe19bc729373fbe90295d4",
+          "tokenizer_config.json": "9f4fec4b1dc6ecddf8f4a92e9caea5971c0e67d81309f3f9066a2bee8c362633",
+          "tokenizer.json": "91d9cf86906f78e197021fda88214d448e5c120665d0243a8e776e046986c6bc",
+          "generation_config.json": "d4226bbe3117d2d253ba4609720ba82c6c4ce4627a9a6ae05387c78983ac03de",
+          "processor_config.json": "32bdf45d2ad4cc29a0822ddd157a182de76644f0419a6228d151495256e9813c",
+          "chat_template.jinja": "0a2c8073c878ab1da004bee933a998606537bbb62016310352c7285c3f01c5b5",
+          "model.safetensors": "cfbd3d2f1cd71bd471c37fe2bf8546d5028d41e5736f64e1ca6c6b8893125503"
+        }
+      },
+      "dtype": "bfloat16",
+      "torch": "2.6.0+cu124",
+      "transformers": "5.7.0",
+      "cuda": "12.4",
+      "device": "NVIDIA GeForce RTX 4090 D",
+      "input_cap": 4096,
+      "prompt_sha256": "4dba7d2be7193c361657d8195eb8f5b8a507285655ee5d255eaa989c126b9b8c",
+      "gemma_extension_sha256": "9c55d0aadfd7781628d5ec54e3e8a19e163f8b9fb5b07dfd4490a583e32280ed",
+      "thinking": false
+    },
+    "batch_sizes": {
+      "P1_C0": 4,
+      "P1_C1": 4
+    },
+    "runs": [
+      {
+        "condition": "C0",
+        "batch": 1,
+        "n": 24,
+        "seconds": 1.7579844668507576,
+        "rate": 13.651997757974193,
+        "peak_mib": 15746.77099609375,
+        "flips_vs_single": 0,
+        "max_margin_drift": 0.0
+      },
+      {
+        "condition": "C0",
+        "batch": 4,
+        "n": 24,
+        "seconds": 1.1100947372615337,
+        "rate": 21.619776397828016,
+        "peak_mib": 16251.04736328125,
+        "flips_vs_single": 0,
+        "max_margin_drift": 0.625
+      },
+      {
+        "condition": "C0",
+        "batch": 8,
+        "n": 24,
+        "seconds": 1.8843506500124931,
+        "rate": 12.73648298942709,
+        "peak_mib": 17346.45849609375,
+        "flips_vs_single": 0,
+        "max_margin_drift": 0.4375
+      },
+      {
+        "condition": "C0",
+        "batch": 16,
+        "n": 24,
+        "seconds": 1.8814679458737373,
+        "rate": 12.755997280014574,
+        "peak_mib": 17346.45849609375,
+        "flips_vs_single": 0,
+        "max_margin_drift": 0.375
+      },
+      {
+        "condition": "C1",
+        "batch": 1,
+        "n": 24,
+        "seconds": 2.285833764821291,
+        "rate": 10.499451171540615,
+        "peak_mib": 16935.56689453125,
+        "flips_vs_single": 0,
+        "max_margin_drift": 0.0
+      },
+      {
+        "condition": "C1",
+        "batch": 4,
+        "n": 24,
+        "seconds": 2.282687734812498,
+        "rate": 10.513921652087635,
+        "peak_mib": 17422.83154296875,
+        "flips_vs_single": 0,
+        "max_margin_drift": 0.4375
+      },
+      {
+        "condition": "C1",
+        "batch": 8,
+        "n": 24,
+        "seconds": 4.161286871880293,
+        "rate": 5.767446643051435,
+        "peak_mib": 19683.86865234375,
+        "flips_vs_single": 0,
+        "max_margin_drift": 0.625
+      },
+      {
+        "condition": "C1",
+        "batch": 16,
+        "n": 24,
+        "seconds": 4.121859353035688,
+        "rate": 5.82261497649704,
+        "peak_mib": 19683.07177734375,
+        "flips_vs_single": 0,
+        "max_margin_drift": 0.625
+      }
+    ],
+    "gold_probe_counts": {
+      "C0": {
+        "block": 1,
+        "correct": 13
+      },
+      "C1": {
+        "block": 1,
+        "correct": 13
+      }
+    }
+  },
+  "scoring": {
+    "dev": {
+      "C0": {
+        "n": 3835,
+        "sha256": "cb6ce6be3f693d3e729a8c262fcabc5758fb0b47da809cd5721a0264e594d5e5",
+        "seconds": 56.76695375517011,
+        "peak_mib": 15294.12890625,
+        "blocked": 398,
+        "truncated": 0
+      },
+      "C1": {
+        "n": 3835,
+        "sha256": "b948350dc6da57ed7088312fa3890a6c9c23906f0539d68689afaa1faae93297",
+        "seconds": 72.30579405650496,
+        "peak_mib": 15478.33935546875,
+        "blocked": 355,
+        "truncated": 0
+      }
+    },
+    "confirm": {
+      "C0": {
+        "n": 915,
+        "sha256": "47345d7faa355a79e1be5357ab3f0e40c16b732b90e9d91a12e8138f47923530",
+        "seconds": 13.61638418585062,
+        "peak_mib": 15284.298828125,
+        "blocked": 98,
+        "truncated": 0
+      },
+      "C1": {
+        "n": 915,
+        "sha256": "0c4960d6197634448c89bc57632f777864f710b4114794c31822d4823d387424",
+        "seconds": 17.17804354429245,
+        "peak_mib": 15376.1240234375,
+        "blocked": 92,
+        "truncated": 0
+      }
+    },
+    "cad": {
+      "C0": {
+        "n": 13179,
+        "sha256": "94f5fa9cc6b9b4ca26fce3814c3d600e9f768825b4dbe03b7ad70b6361f4cf0a",
+        "seconds": 221.14587980508804,
+        "peak_mib": 15976.54541015625,
+        "blocked": 895,
+        "truncated": 0
+      },
+      "C1": {
+        "n": 13179,
+        "sha256": "8058b8e6f1bd7896416eac90ca82b699d482da68556a753d43520116c50a7a60",
+        "seconds": 312.77217542007565,
+        "peak_mib": 16852.65380859375,
+        "blocked": 852,
+        "truncated": 1
+      }
+    }
+  },
+  "audit": {
+    "max_abs_margin_in_either_condition": 1,
+    "by_stage": {
+      "dev": {
+        "candidate_pairs": 138,
+        "actions_changed": {
+          "C0": 1,
+          "C1": 2
+        },
+        "max_margin_drift": {
+          "C0": 0.625,
+          "C1": 0.625
+        }
+      },
+      "cad": {
+        "candidate_pairs": 310,
+        "actions_changed": {
+          "C0": 2,
+          "C1": 6
+        },
+        "max_margin_drift": {
+          "C0": 0.625,
+          "C1": 0.75
+        }
+      }
+    },
+    "n_pairs": 144,
+    "actions_changed": {
+      "C0": 3,
+      "C1": 8
+    }
+  }
+}

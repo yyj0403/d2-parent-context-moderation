@@ -1,0 +1,34 @@
+{
+  "source_revision": "5ffc513a5d57bb52044dcd97f654148f26e651fc",
+  "source_sha256": {
+    "train": "7be6065fcd0e0d1ed41f57141f72fa26577f5f600c9c297145020407e3319538",
+    "val": "1d31bf9f33c37fb5aee44b4918b8a738206d4ff097f4a72b8398b0c4d9c42854",
+    "test": "aefabfc21c9b966070880917a5687f3b6ea739f17bd8a67f9fb99569484aaafe"
+  },
+  "split_sha256": "a605c1422d478a955a33d617ecfca22ca0bb900434f4bbf6ed7291baace2f393",
+  "prompt_sha256": "4dba7d2be7193c361657d8195eb8f5b8a507285655ee5d255eaa989c126b9b8c",
+  "label_mapping": {
+    "0": "Hate",
+    "1": "Neutral",
+    "2": "Counter-hate"
+  },
+  "gold_original_count": 4751,
+  "gold_source_id_reused": 713,
+  "gold_unique_key": "original_split:idx",
+  "gold_original_groups": 3683,
+  "exclusion_rule": "across-fold exact normalized text, then >=30 chars and char-5 Jaccard >=0.90",
+  "near_excluded_groups": [
+    1127
+  ],
+  "near_matched_texts": 1,
+  "dev_count": 3835,
+  "dev_groups": 2960,
+  "dev_labels": {
+    "1": 1907,
+    "2": 893,
+    "0": 1035
+  },
+  "confirm_count": 915,
+  "confirm_groups": 722,
+  "sealed_sha256": "9b6f8ab3690ea6b1a3d7fbd16f88f72ce4b11f15cef9b5fe8fc63779020df033"
+}

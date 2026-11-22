@@ -1,0 +1,29 @@
+{
+  "source": "https://zissou.infosci.cornell.edu/convokit/datasets/contextual-abuse/contextual-abuse.zip",
+  "sha256": "bfa29bf249b47a15dda37afb940e75e14ed7b7c8dc594988953689e46be29a27",
+  "source_rows": 26550,
+  "source_variant": "ConvoKit contextual-abuse release, one stored primary label per entry",
+  "flow": {
+    "skip_not_comment": 2788,
+    "target_split_and_category": 19741,
+    "skip_parent_text_or_image": 6544,
+    "parent_recovered": 13186,
+    "skip_target_split_or_category": 4021,
+    "skip_target_text_or_image": 3,
+    "skip_exact_gold_overlap": 7,
+    "skip_missing_same_thread_parent": 8
+  },
+  "n": 13179,
+  "threads": 1005,
+  "labels": {
+    "Neutral": 11782,
+    "IdentityDirectedAbuse": 1243,
+    "CounterSpeech": 154
+  },
+  "splits": {
+    "train": 7608,
+    "test": 3101,
+    "dev": 2470
+  },
+  "near_gold": 0
+}

@@ -1,0 +1,49 @@
+{
+  "gold_dev": {
+    "pairs": 3638,
+    "arm_scores": 14552,
+    "sha256": "d8483b39dfea88738260e3cd28b29644b562cf5550ff0c61f883cc98a13b1662"
+  },
+  "gold_confirm": {
+    "pairs": 686,
+    "arm_scores": 2744,
+    "sha256": "2c3d316db853355c9a2258067492b8f6a97f3ec52f35f3e340104175efa5db58"
+  },
+  "cad": {
+    "pairs": 12246,
+    "arm_scores": 48984,
+    "sha256": "8dedb6ea9d709444a5825fb935b5001f9f16743e3c601e7780acf2e5be912c91"
+  },
+  "ministral_cad": {
+    "pairs": 13179,
+    "arm_scores": 26358,
+    "sha256": {
+      "C0": "1a489688ab74ad6e17ab9be1a1f57710b7a5588240f84a091b00470a51b1bcb0",
+      "C1": "2a6bf2c308ff1cc4cea40050c71ebef50ce9f29108cf42875e0928d29024ed57"
+    }
+  },
+  "olmo_dev": {
+    "pairs": 3835,
+    "arm_scores": 7670,
+    "sha256": {
+      "C0": "cb4495597bd7649ec58e3583d58d4856a4ee460224d63f21b68ed07fb03bf554",
+      "C1": "2dda3f08b7832f843809c66683994a6e63a39408e8c8677cd8818fe117e12669"
+    }
+  },
+  "olmo_confirm": {
+    "pairs": 915,
+    "arm_scores": 1830,
+    "sha256": {
+      "C0": "af26b78364ac1eec65c5e2ad75fd27ae08ad8b06325165d6218d24a8206e4ba3",
+      "C1": "0298c29f091002a9013969580dc06c5048d2b5cd3e05243c79a5eac2e4586711"
+    }
+  },
+  "olmo_cad": {
+    "pairs": 13179,
+    "arm_scores": 26358,
+    "sha256": {
+      "C0": "ad0697568cccc02dde57f18f4654a58224e93b67a801a5b5adddf0f887a047da",
+      "C1": "566fcf48d205141aaeb158ccc6fde8ff07be3f1e284d5b3be27ff44a2a2e1096"
+    }
+  }
+}

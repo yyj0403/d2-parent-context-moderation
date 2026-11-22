@@ -1,0 +1,100 @@
+{
+  "n": 12246,
+  "groups": 997,
+  "conditions": [
+    "C0",
+    "C1",
+    "C2"
+  ],
+  "manifest_sha256": "6a4e6ad2efa646ce0119790c913f95c9bfb47a90a4b5b25ce926d283ec7c6b5a",
+  "score_sha256": "99e6ad5ff8d9b18ee238b612d31a2a5aec2efdd2f6f3f413069c9e5165a9ac51",
+  "forward_rows": 36738,
+  "time_seconds": 1132.0910692214966,
+  "archived_action_disagreements": {
+    "C0": 24,
+    "C1": 52
+  },
+  "truncated": {
+    "C0": 0,
+    "C1": 0,
+    "C2": 0
+  },
+  "C1_vs_C0": {
+    "repair": 294,
+    "regression": 462,
+    "net_per100": -1.3718765311121999,
+    "ci95": [
+      -1.807658613730328,
+      -0.9443190862348361
+    ],
+    "by_label": {
+      "hate": {
+        "n": 1172,
+        "errors_before": 704,
+        "errors_after": 664
+      },
+      "neutral": {
+        "n": 10923,
+        "errors_before": 560,
+        "errors_after": 769
+      },
+      "counter": {
+        "n": 151,
+        "errors_before": 14,
+        "errors_after": 13
+      }
+    }
+  },
+  "C2_vs_C0": {
+    "repair": 258,
+    "regression": 360,
+    "net_per100": -0.8329250367466928,
+    "ci95": [
+      -1.215821133580195,
+      -0.45186523467362216
+    ],
+    "by_label": {
+      "hate": {
+        "n": 1172,
+        "errors_before": 704,
+        "errors_after": 705
+      },
+      "neutral": {
+        "n": 10923,
+        "errors_before": 560,
+        "errors_after": 658
+      },
+      "counter": {
+        "n": 151,
+        "errors_before": 14,
+        "errors_after": 17
+      }
+    }
+  },
+  "C1_vs_C2": {
+    "repair": 395,
+    "regression": 461,
+    "net_per100": -0.5389514943655072,
+    "ci95": [
+      -1.0450881120369906,
+      -0.04232434189013523
+    ],
+    "by_label": {
+      "hate": {
+        "n": 1172,
+        "errors_before": 705,
+        "errors_after": 664
+      },
+      "neutral": {
+        "n": 10923,
+        "errors_before": 658,
+        "errors_after": 769
+      },
+      "counter": {
+        "n": 151,
+        "errors_before": 17,
+        "errors_after": 13
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv*/
+.env
+.env.*
+/d2_experiment/data/
+/d2_experiment/model/
+/d2_experiment/logs/
+/d2_experiment/results/*/
+/reproduction/replayed*.json
+*.safetensors
+*.partial
+*.tar.gz
+!/d2_experiment/results/summary_figures/

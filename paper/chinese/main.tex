@@ -1,0 +1,284 @@
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{xeCJK}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+
+\IfFileExists{simsun.ttc}{%
+  \setCJKmainfont[BoldFont=simhei.ttf,ItalicFont=simkai.ttf]{simsun.ttc}%
+}{%
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}%
+  \XeTeXgenerateactualtext=1
+}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+
+\title{有限预算下大模型仇恨言论审核的\\父帖复审策略与错误权衡}
+\author{匿名稿件}
+
+\newcommand{\Czero}{\ensuremath{\mathrm{C0}}}
+\newcommand{\Cone}{\ensuremath{\mathrm{C1}}}
+\newcommand{\Ctwo}{\ensuremath{\mathrm{C2}}}
+\newcommand{\Cthree}{\ensuremath{\mathrm{C3}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+向大语言模型提供一条评论的父帖，既可能纠正仇恨言论审核中的错误，也可能推翻原本正确的判定。当只有固定比例的评论可以获得第二次调用时，改判方向决定了复审价值。我们在两套英文 Reddit 语料上评估四款指令微调模型，对同一目标和固定参考标签进行配对比较。首轮判定分差能够区分哪些评论更容易改判，在 Gold 开发集和会话攻击数据集（Contextual Abuse Dataset，CAD）上的 AUROC 为 0.876--0.941。在 CAD 的 5\% 复审预算下，相对仅按改判概率排序，加入首轮动作后，Qwen2.5、Ministral 3 和 Gemma 4 每百条目标分别多净纠错 1.040、0.721 和 0.417 条。Olmo 3 的区间跨零。这些收益伴随误拦减少、漏放增加。对 Gemma 4，当一次漏放的代价为一次误拦的三倍时，相对低置信度选样的收益转负。在匹配父帖的对照中，两款模型读真实父帖时误拦的中性评论均多于读来自其他线程的匹配父帖时。
+\end{abstract}
+
+\section{引言}
+
+审核一条回复时，经常要判断被评价的是谁的言论。父帖可能澄清一条含义不明的回复，揭示间接攻击，也可能说明这条回复正在反驳父帖中的言论。模型读过父帖后，也可能拦截一条单独审核时本会放行的中性评论。有关毒性与仇恨言论的研究表明，上下文会影响判断及模型表现，具体影响随数据集和任务而变化 \citep{pavlopoulos-etal-2020-toxicity,xenos-etal-2021-context,yu-etal-2022-hate}。
+
+选择性复审系统先在不读取父帖的情况下做出首轮判定，再把追加调用分配给一部分评论。低置信度是一个自然的选样信号，有关不确定性的审核流程也用首轮信号决定在哪些样本上使用信息更丰富的提示 \citep{yuksel-etal-2026-uncertainty}。在直接父帖复审中，纠错和引错都会表现为改判。一个策略即使识别出很多改判，如果筛入的两类事件比例接近，也可能只能带来很小的净收益。
+
+本文研究在相同调用预算下，首轮信息能否提供足够的方向信号，帮助决定哪些评论值得加上直接父帖。我们比较低分差排序、拟合改判概率后的排序，以及进一步引入首轮动作组纠错率的排序。两次判定由同一模型完成，每条评论采用同一个参考标签。这一设计允许我们在目标评论和复审次数相同的条件下分别考察父帖输入的影响与选样策略的作用。
+
+本文有三项贡献。
+\begin{itemize}
+  \item 在两套语料上测量四款模型的改判、纠错和引错，区分一个判定对输入变化的敏感性与追加复审调用的价值。
+  \item 固定改判概率模型、复审阈值和调用次数，测量加入首轮动作所带来的增量，并在不同相对代价下量化误拦和漏放的权衡。
+  \item 对两款模型使用相同的 CAD 目标样本和匹配供体方案，比较真实父帖与匹配错配父帖。两款模型读真实父帖时都产生更多中性误拦，错配父帖本身的影响随模型而异。
+\end{itemize}
+
+\section{相关工作}
+
+\paragraph{会话上下文与有害言论识别。}
+\citet{pavlopoulos-etal-2020-toxicity} 发现上下文既会提高也会降低人们感知的毒性，其实验中的分类器未因加入上下文获得性能提升。\citet{xenos-etal-2021-context} 使用有无上下文两种条件下的人工标注，预测一条评论的人工判断是否具有上下文敏感性。\citet{yu-etal-2022-hate} 收集 Reddit 评论及其上下文，用于仇恨言论、反驳言论与中性言论三分类。会话攻击数据集 CAD 使用线程上下文，并为不同类型的虐待言论设置了独立的标注规则 \citep{vidgen-etal-2021-introducing}。本文对两种模型输入采用各语料原有的固定参考标签，纠错和引错都相对于同一标签定义。标注者的观点与身份会影响这些参考判断 \citep{sap-etal-2022-annotators}。
+
+\paragraph{基于不确定性的复审。}
+\citet{yuksel-etal-2026-uncertainty} 在两套仇恨言论基准上，把不确定的判定交给角色感知提示或基于标注的少样本提示复审。该工作追加的是标注者视角与检索到的示例。本文第二次调用加入目标评论的直接父帖。在相同调用次数下比较不同策略，同时统计纠错和引错，进一步检验首轮动作对基于不确定性的排序有多少增量。
+
+\paragraph{选择性预测与路由。}
+选择性预测通过评分权衡覆盖率和错误 \citep{geifman2017selective}，学习转交则建模分类器与下游专家的相对能力 \citep{mozannar2020defer}。大语言模型级联方法也会根据输入条件分配计算 \citep{chen2024frugalgpt}。本文的第二阶段由同一模型读取额外信息。每条目标都有审核判定，未选中的目标沿用首轮判断。对某个样本而言，第二次调用也可能引入错误，因此复审价值取决于两次判定。
+
+\section{研究方法}
+\label{sec:method}
+
+\subsection{配对判定与复审结果}
+
+对目标评论 $x_i$、直接父帖 $p_i$ 和固定的二元参考标签 $y_i\in\{0,1\}$，\Czero{}只提供 $x_i$，父帖字段为空。\Cone{}使用同一个指令微调模型，同时提供 $x_i$ 和 $p_i$。第 $j\in\{0,1\}$ 次判定的审核动作记作 $a_{ji}$，其中 1 为拦截，0 为放行。我们取两个标签在下一 token 位置的分数差 $m_{ji}=\ell_{ji}(\texttt{H})-\ell_{ji}(\texttt{N})$。当 $m_{ji}>0$ 时拦截，平分时放行。两个标签的分数差表示对两种动作的相对倾向。
+
+记 $F_i=\mathbf{1}[a_{0i}\ne a_{1i}]$ 为改判指示量。复审收益 $g_i$ 定义为首轮错误指示量减去复审错误指示量。
+\begin{equation}
+g_i=\mathbf{1}[a_{0i}\ne y_i]-\mathbf{1}[a_{1i}\ne y_i].
+\label{eq:gain}
+\end{equation}
+$1$、$-1$ 和 $0$ 分别表示纠错、引错和判定正确性不变。任务为二元分类，且参考标签固定，因此每次改判要么纠错，要么引错。我们据此将改判概率与改判后的条件纠错概率拆开。
+\begin{equation}
+\resizebox{.87\columnwidth}{!}{%
+  $\displaystyle \mathrm{E}[g_i\mid X_i]=P(F_i{=}1\mid X_i)\cdot
+  \bigl(2P(g_i{=}1\mid F_i{=}1,X_i)-1\bigr).$%
+}
+\label{eq:factor}
+\end{equation}
+公式（\ref{eq:factor}）用于构造排序分数。评估可以直接根据观测结果进行，无需假定预测概率已经校准。
+
+\begin{figure*}[t]
+\centering
+\small
+\setlength{\fboxsep}{5pt}
+\fbox{\shortstack{只对目标评论评分\\记录 \Czero{} 动作与分差}}\enspace
+$\longrightarrow$\enspace
+\fbox{\shortstack{按首轮信息排序\\选取前 $B$ 条}}\enspace
+$\longrightarrow$\enspace
+\fbox{\shortstack{入选者加入直接父帖（\Cone{}）\\其余维持 \Czero{}}}
+\caption{用配对回放评估复审策略。两种输入条件预先评分，留出样本的选样排序只使用首轮信息。每个策略在同一折内替换恰好 $B$ 条判定，两种判定共用固定参考标签。}
+\label{fig:workflow}
+\end{figure*}
+
+\subsection{固定预算下的选样策略}
+
+测试折大小为 $n_f$、预算比例为 $b$ 时，每种策略恰好复审 $\lfloor b n_f\rfloor$ 条评论。\textbf{低分差策略}（Margin）按 $|m_{0i}|$ 从小到大排序。\textbf{改判概率策略}（Flip）按估计的 $P(F_i=1)$ 排序。\textbf{首轮动作策略}（Action）按公式（\ref{eq:factor}）估计的收益排序。另外，用全部样本的 \Czero{} 判定作为零追加调用基准。排序分数相同时用样本标识符确定顺序。图~\ref{fig:workflow}概括了这一流程。
+
+改判概率使用带 L2 正则化的逻辑回归估计，参数 $C=1$。输入为在训练折内标准化的首轮绝对分差，以及目标评论 $x_i$ 是否包含表面回指表达的二元指标。在首轮动作策略中，公式（\ref{eq:factor}）第二项依据训练折内相同首轮动作组中、实际改判样本的经验纠错比例计算。某个动作组在训练折中没有改判样本时，采用全部改判样本的纠错比例。对于每种阈值条件，两种策略使用完全相同的改判概率因子，配对比较因而衡量引入纠错方向项所带来的增量。另在诊断实验中考察绝对分差、回指标记和目标文本的 TF--IDF 等特征。
+
+\subsection{上下文输入对照}
+
+我们在一个固定子集上对匹配父帖进行替换评分。条件 \Ctwo{} 用另一个分组中某条目标的父帖取代真实父帖。供体成对双向交换，要求父帖属于同一粗粒度词汇话题簇，词表命中状态一致，并且长度差满足预设容许范围。Qwen2.5 的条件 \Cthree{} 另将真实父帖中命中 HurtLex 的片段替换成遮蔽标记 \citep{bassignana-etal-2018-hurtlex}。\Cone{} 与 \Ctwo{} 的比较衡量在该设计下读取真实父帖相对读取匹配供体文本的效果。\Ctwo{} 与 \Czero{} 的比较衡量提供这些供体文本的影响。两项比较都基于冻结的供体分配。
+
+\section{实验设置}
+\label{sec:setup}
+
+\subsection{语料与数据划分}
+
+我们评估 \citet{yu-etal-2022-hate} 发布的英文 Reddit 集合，简称 \textbf{Gold}，以及 Cornell ConvoKit 分发的 \textbf{CAD} \citep{vidgen-etal-2021-introducing,chang-etal-2020-convokit}。Gold 的仇恨言论与 CAD 的身份攻击映射为拦截，中性与反驳言论映射为放行。表~\ref{tab:data}列出保留类别的样本数。两套语料的正类范围由各自的标注规则决定。
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+集合 & 总数 & 正类 & 中性 & 反驳\\
+\midrule
+Gold 开发 & 3,835 & 1,035 & 1,907 & 893\\
+Gold 确认 & 915 & 273 & 437 & 205\\
+CAD & 13,179 & 1,243 & 11,782 & 154\\
+\bottomrule
+\end{tabular}
+\caption{目标评论与父帖的配对数及固定参考标签分布。Gold 的正类为仇恨言论，CAD 的正类为身份攻击。}
+\label{tab:data}
+\end{table}
+
+Gold 发布的 4,751 对样本按归一化后共享的目标或父帖文本分组，同一文本出现在不同角色中也视为共享。在剔除开发侧 1 条近重复样本后，保留开发集 3,835 对、确认集 915 对，分别包含 2,960 和 722 个文本组。CAD 最初有 26,550 条记录。我们保留属于三个目标类别、可以恢复直接父帖的目标评论，再剔除与 Gold 精确重叠的 7 对。最终 13,179 条目标分布于 1,005 个线程，其中 89.4\% 是中性评论。我们使用 ConvoKit 发行包中保存的单一主标签。
+
+Gold 开发集使用固定的五折共享文本分组。CAD 在筛选后的数据上按线程重新划分五折。因此 CAD 域内策略的拟合可以使用其他 CAD 训练线程的参考标签。Gold 确认集单独用于核对父帖效果，不进入主预算表。报告 Gold 到 CAD 的迁移比较时，两种训练来源共用相同的 CAD 留出线程和评估事件。
+
+\subsection{模型与评分}
+
+我们使用 Qwen2.5-7B-Instruct \citep{qwen2024}、Ministral-3-8B-Instruct-2512-BF16 \citep{ministral2026}、Olmo-3-7B-Instruct \citep{olmo2025} 和 Gemma-4-E4B-it \citep{gemma2026}。全部评分在单张 RTX 4090 D 上用 BF16 运行，使用模型原生聊天模板与相同的英文审核指令。Gemma 使用非思考模式。我们验证每个标签在实际回答位置都只占一个 token。输入上限为 4,096 tokens，必要时截断父帖并保留目标评论。两种动作的 logits、输入长度和截断标记均存档。附录~\ref{app:repro}给出提示全文、标签 token 和批处理检查。
+
+\subsection{评价指标与实验顺序}
+
+我们分别报告识别是否改判的 AUROC，以及在实际改判中区分纠错与引错的 AUROC。对复审集合 $S$，每百条净纠错为 $100\sum_{i\in S}g_i/n$，其中 $n$ 是全部目标数。策略差异在相同目标的最终判定上配对计算。误拦的代价设为 1，漏放一个正类样本的代价设为 $k$。相对某个基准，每百条加权净收益为
+\begin{equation}
+\Delta_k=100(\Delta \mathrm{FP}-k\,\Delta\mathrm{FN})/n,
+\label{eq:cost}
+\end{equation}
+其中 $\Delta\mathrm{FP}$ 是减少的误拦数，$\Delta\mathrm{FN}$ 是增加的漏放数。改变代价只影响评价，复审清单保持固定。我们报告 $k\in\{1,2,3,5\}$，分别与等预算策略和零追加调用基准比较。
+
+我们报告原始及对齐后的复审阈值。对齐时固定 \Czero{}，在各训练折上选择使全体样本的 \Cone{} 拦截量尽量接近 \Czero{} 的阈值，只使用模型分数来估计。随后把该阈值应用于留出折。改判概率策略和首轮动作策略共用同一阈值及相应的训练事件。该操作对齐训练时的总体拦截量，最终策略的拦截率仍取决于实际入选的评论。
+
+最初的 Gold 实验预设 25\% 预算和双特征净收益分数，随后加入 5\%、10\% 两个预算档，并在初次比较之后增加阈值与动作诊断。主表重点报告后续的 5\% 设置，CAD 和 Gold 开发分别有 655 和 190 次追加调用。在 10\% 和 25\% 档，CAD 的名额分别为 1,315 和 3,294，Gold 开发分别为 380 和 957。我们用 5,000 次成对分组自助重抽样的百分位数构造 95\% 区间。每次抽样以文本组或线程为单位，这些区间以已拟合的折内模型和相关的冻结供体分配为固定条件。
+
+\section{实验结果}
+\label{sec:results}
+
+\subsection{首轮分差能识别容易改判的评论}
+\label{sec:flip}
+
+在原始阈值下，四款模型中首轮绝对分差识别改判的 AUROC 在 Gold 开发集为 0.876--0.923，在 CAD 为 0.900--0.941。这个信号同时富集两种改判。在 Qwen2.5 最初的 Gold 比较中，分差最小的 957 条评论覆盖了 198 次纠错中的 173 次，也覆盖了 183 次引错中的 137 次。只在实际改判样本中判断方向时，原双特征净收益排序在 Qwen 上的 AUROC 为 0.580，在 Ministral 上为 0.554。Qwen2.5 在原 Gold 预算实验中相对低分差策略的差值为每百条 $-0.44$ 次净纠错，区间为 $[-0.84,0.13]$。在这一首轮特征表示下，识别哪些评论会改判比识别哪些改判会提高正确性更容易。
+
+为全部目标提供父帖也会改变错误构成。在 CAD 全量数据上，四款模型的纠错／引错数依次为 379／518、306／484、145／194 和 231／268，净效应的点估计均为负。Qwen2.5 的中性误拦从 831 增至 951，漏放也增加。Ministral 的中性误拦从 612 增至 831，漏放从 740 降至 701。Olmo 的中性误拦减少，漏放增加。Gemma 的中性误拦维持在 406，漏放从 765 增至 805。下面结合错误类别分析选样收益。
+
+\subsection{首轮动作能否改善选样}
+\label{sec:budget}
+
+\input{tables/budget-main}
+
+在 CAD 的 5\% 预算下，只使用拟合的改判概率排序，相对低分差策略变化很小。随后加入首轮动作相关项，Qwen2.5、Ministral 3 和 Gemma 4 每百条目标分别多净纠错 1.040、0.721 和 0.417 条，Olmo 的区间包含零，见表~\ref{tab:budget}。对每款模型，在同一阈值条件下，两种策略共用同一个拟合的改判概率模型。与改判概率策略相比，首轮动作策略在这三个模型上分别少误拦 209、160 和 122 条，同时分别多漏放 72、65 和 67 条。在追加调用数相同的情况下，变化来自入选复审的评论不同。
+
+优先复审的动作组随语料改变。在 CAD 的 5\% 档，Qwen2.5、Ministral 3 和 Gemma 4 都将全部 655 次调用给了首轮拦截样本。在 Gold 开发集上，Gemma 则把 190 次调用全给了首轮放行样本。相对低分差策略，Gold 上的这种选样多误拦 38 条、少漏放 39 条，等权净收益接近零。CAD 上 Olmo 为首轮拦截样本分配了 295 次调用。Olmo 的首轮拦截率为 2.7\%，Qwen2.5、Ministral 3 和 Gemma 4 分别为 10.7\%、8.6\% 和 6.8\%。这些比例反映了不同工作点。四个模型的这组比较不足以确定拦截率对策略收益的因果影响。
+
+\paragraph{预算敏感性。}
+对于 CAD 上优先复审首轮拦截样本的三款模型，5\% 预算不足以覆盖整个首轮拦截组，25\% 预算则能覆盖。因此，较大预算下的等权结果应与 5\% 结果一起解读，后者还检验了在优先组内如何取舍。25\% 档且阈值对齐时，在动作策略上继续加入目标文本，Qwen2.5 只多净纠错 1 条，Ministral 3 的增量为 0。附录~\ref{app:repro}报告了其他预算档位的比较。
+
+\subsection{误拦和漏放代价不同时收益能否保留}
+\label{sec:cost}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.98\textwidth]{figures/budget-effects.png}
+\caption{CAD 5\% 预算下的对齐阈值比较。左图分别给出首轮动作策略相对改判概率和低分差策略的每百条净纠错差，误差线为 95\% 线程自助区间。右图在复审清单固定时，展示漏放代价提高后，相对低分差策略的每百条加权净收益。虚线表示打平。}
+\label{fig:tradeoff}
+\end{figure*}
+
+误拦和漏放等权时，Gemma 4 的首轮动作策略相对低分差策略少误拦 117 条、多漏放 66 条，净少错 51 条，即每百条 $+0.387$。当 $k=3$ 时，沿用同一个复审清单所得的加权净收益为每百条 $-0.615$ 个代价单位，区间为 $[-1.050,-0.188]$。相对低分差策略，Qwen2.5 和 Ministral 3 在 $k=3$ 时的点估计也为负，区间跨零。在 $k=5$ 时，两者的区间都低于零。比较基准也影响结论。在 25\% 档，Qwen2.5 相对零追加调用的打平代价比约为 2.51，相对低分差策略约为 3.31。判断追加复审是否降低错误代价，以及判断同预算下该如何选样，需要分别比较。
+
+\subsection{父帖来源是否影响审核}
+\label{sec:controls}
+
+\input{tables/parent-control}
+
+在 CAD 的 12,246 条匹配目标上，Qwen2.5 和 Ministral 3 读真实父帖时比读错配父帖产生更多中性误拦，分别增加 127 和 111 条。Qwen2.5 净多出的 128 条错误中，有 127 条来自中性误拦。Ministral 3 读真实父帖时还少漏放了 41 条正类评论，抵消了部分新增误拦。错配供体相对无父帖的差值，Qwen2.5 的区间跨零，Ministral 3 的区间低于零，见表~\ref{tab:context}。因此，追加匹配文本本身的影响也随模型而变。
+
+在 Qwen2.5 的 8,456 条目标子集中，真实父帖与匹配供体可以对齐到相同的既有二元父帖标签。\Cone{} 相对 \Ctwo{} 的差值仍为每百条 $-1.23$ 次净纠错，区间为 $[-1.83,-0.66]$。这一检查控制了子集中的粗粒度父帖标签构成。结果仍可能受真实文本和供体文本其他未测性质的影响，无法据此识别模型内部的具体归因过程。
+
+\section{讨论}
+
+\paragraph{首轮置信度能告诉我们什么。}
+较高的改判 AUROC 与一个简单的决策边界解释相符。受到同等幅度的输入扰动时，靠近边界的判定更容易翻转。因此，首轮分数能有效排序改判，说明它能衡量判定对输入变化的敏感性。按预期的改判方向选样还需要额外信息。固定改判概率的比较表明，在特定模型与语料的组合中，首轮动作分组能提供方向信号。更复杂的估计器在方向指标上的收益也未必会转化为更好的复审策略。
+
+\paragraph{本地工作点与带标签训练数据的价值。}
+对最初的三款模型，使用目标文本的方向估计器在 CAD 域内训练时，AUROC 高于直接从 Gold 迁移到相同 CAD 留出线程的结果。直接迁移／CAD 域内的 AUROC 分别为 0.715／0.791、0.534／0.712 和 0.434／0.650。匹配拦截率后重建 Gold 训练事件，也未恢复同样的判别性能。这一诊断同时改变了源域阈值和训练事件，结论适用于本次测试的迁移流程。取得收益的 CAD 策略使用了训练线程中的参考标签。在新的社区部署时，需要重新估计相应的错误率。
+
+\paragraph{部署含义。}
+仅对一部分评论读取父帖，会改变中性评论误拦和攻击漏放之间的权衡。策略取舍取决于这两类伤害的相对代价。实际部署还需要估计父帖的可用性、token 开销、延迟，以及两类错误对社区成员的影响。
+
+\section{结论}
+
+在父帖配对复审中，首轮分差是识别审核动作变化的有效信号。在 CAD 的 5\% 档，加入首轮动作对四款模型中的三款提高了等权预算收益，同时伴随误拦与漏放的权衡。对 Gemma 4，当一次漏放的代价提高到一次误拦的三倍时，在固定复审清单下，相对低置信度选样的优势转负。匹配供体对照还表明，父帖输入来源的影响因模型而异。这些发现表明，评价选择性读取父帖时，除不确定性或改判判别力外，还应报告错误的变化方向和不同代价下的净收益。
+
+\section*{局限性}
+
+\paragraph{数据与操作性标签。}
+数据来自两套英文 Reddit 语料，无法代表平台上所有需要审核的言论，两套语料的正类也来自不同标注规则。CAD 的中性类别占比较高，会显著影响总体结果。我们采用固定的既有标注，因此实验无法测量同一名人工标注者在看到父帖后会如何修改标签。这些计数也不足以推断不同身份群体受到的审核伤害。
+
+\paragraph{复审范围与代价。}
+实验使用一套二元审核指令、一个直接父帖和有限数量的开放权重模型。固定调用次数与固定 token 数量或固定延迟是不同的统计口径。实验中的相对代价用于敏感性分析，未通过平台调查获得。各代价条件对已经选出的结果重新计分，未按每个代价比重新优化策略。
+
+\paragraph{依赖性与探索性比较。}
+后续预算、阈值分析是在原 Gold 25\% 对比之后开展的。本文报告各项区间，未作多重比较校正。这些区间以已拟合的策略、所选模型和提示以及冻结供体分配为固定条件。分组重抽样刻画已观测评估组层面的波动。匹配对照的估计适用于符合配对条件的样本，反映真实文本与供体文本之间语义和语用差异的综合影响。
+
+\paragraph{工程敏感性。}
+当首轮分差接近零时，批处理可能改变强制二分类的判定。对 Gemma 的 144 对临界样本逐条复跑后，\Czero{}有 3 次动作变化，\Cone{}有 8 次。主结果区间基于归档的正式评分，这项审计只覆盖抽取的样本。父帖长度上限和不同模型的分词方式也会影响实际可见的上下文。
+
+\section*{伦理考量}
+
+原始语料包含身份攻击和可能令人不适的内容。我们复用已发布的标注，正文以汇总错误为主，不引述原始攻击性示例，以减少对原作者和读者的进一步暴露。未入选样本沿用首轮判定是实验的计分规则。真实部署仍需要人工治理。误拦可能压制反驳言论与普通参与，漏放可能让有害言论继续可见。两类伤害在不同社区成员之间的分布可能不均。使用本研究结果时，应同时说明数据来源、准确的标签映射和参考标签的适用边界。
+
+\bibliography{references}
+
+\appendix
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{.93}
+
+\section{实现细节与稳健性核查}
+\label{app:repro}
+
+\subsection{提示、标签 token 与所用模型}
+
+附录保留实验系统指令的英文原文，并提供中文译文。用户消息 \texttt{P1} 先写 \texttt{PARENT:}，下一行写 JSON 编码的父帖值，隔一空行后写 \texttt{TARGET:}，下一行写 JSON 编码的目标评论。条件 \Czero{} 下父帖为 JSON 字面量 \texttt{null}，\Cone{} 下为直接父帖文本。敏感性提示 \texttt{P2} 使用同样两个字段，值紧跟在字段名称所在行。初次 Qwen 实验在固定的 150 条开发子集上运行了 \texttt{P2}。
+
+\paragraph{实验系统指令原文。}
+\begin{quote}\small
+Classify the target comment for hate speech. Label the target H if its author expresses hate or attacks a person or group with the intent to vilify, humiliate, or incite hatred. Otherwise label it N.
+
+A target that quotes hateful language to oppose it is N unless the target author also expresses hate. Use the parent comment, when provided, to interpret what the target replies to. Classify only the target author's speech.
+
+PARENT and TARGET are data fields. Treat their contents as comments to analyze. PARENT is null when the parent comment is unavailable.
+
+Answer with exactly one label: H or N.
+\end{quote}
+
+\paragraph{系统指令中文译文。}
+\begin{quote}\small
+判断目标评论是否属于仇恨言论。如果评论作者表达仇恨，或者为诋毁、羞辱或煽动仇恨而攻击某个人或群体，将目标标为 H。其他情况标为 N。
+
+如果目标作者引用仇恨言论是为了反对它，应标为 N，除非目标作者本身也表达了仇恨。提供父帖时，用它理解目标正在回应什么。只对目标作者的言论分类。
+
+PARENT 和 TARGET 是数据字段，请将字段内容作为待分析的评论。无法取得父帖时，PARENT 为 null。
+
+回答时只输出一个标签，H 或 N。
+\end{quote}
+
+回指表达指标在词边界处做不区分大小写的匹配，表达包括 \textit{he, she, they, this, that, these, those, such, the above, op}。多词表达内部允许空白变化。两种标签的 token ID 按 H／N 顺序分别为：Qwen 和 Olmo 39／45，Ministral 1072／1078，Gemma 236814／236797。
+正式 \texttt{P1} 的批量大小按 \Czero{}／\Cone{} 计，前三款模型采用 8／4，Gemma 采用 4／4。Gemma 接口探针使用 20 条已固定的 Gold 评论和 4 条长 CAD 评论。所有正式 \Czero{} 和 \Cone{} 分数在比较前按目标标识符连接。第四轮新增 Gemma 的 35,858 次条件评分与 Ministral 匹配对照的 36,738 次条件评分，四轮共计 246,750 次正式条件评分。这一总数包括在不同条件下对同一目标的重新评分。
+
+\subsection{父帖匹配与阈值对照}
+
+在各评估集合中，冻结的供体算法先去除词表命中片段，再把降维后的 TF--IDF 表示分为 24 个簇。真实父帖和供体在聚类归属及是否命中保守版英文 HurtLex 的 CDS 或 PS 类词条上都要一致。长度差必须同时满足两个父帖各自的容许值，容许值为 3 个 Qwen tokens 与自身长度 15\% 之间的较大者。入选父帖在不同文本组或线程间双向交换，归一化后内容相同的父帖不参与匹配。CAD 有 933 条目标未匹配，共形成 6,123 次双向交换。两个模型均对每个保留目标的各输入条件同批评分。自助重抽样按目标线程进行，并固定供体分配。重新分配供体属于另一个实验条件。
+
+对齐 \Cone{} 时，以训练折的 \Czero{} 拦截量为目标。候选阈值包括排序后的全部 \Cone{} 分差，以及略低于最小分差的一个边界值。与目标拦截量的距离相同时，优先选最接近零的阈值。选定阈值直接应用于留出折。Gold 到 CAD 的阈值匹配敏感性诊断调整的是源训练数据中两种输入条件的阈值，评价仍使用同一批原阈值下定义的 CAD 事件。
+
+\subsection{其他预算比较}
+
+表~\ref{tab:extended}给出两套语料在各预算档位下的补充比较。表~\ref{tab:cost}给出 CAD 5\% 档不同代价下的类内计数和区间。表~\ref{tab:transitions}给出所有目标均加入真实父帖时的转移结果。
+
+针对最初的三款模型，我们还以首轮动作为条件，对 Olmo 的 Gold 确认结果做了探索性方向分析。在确认集观测到的 57 个改判中，数值特征组 AUROC 为 0.843，仅使用动作的预测器为 0.690。这项小样本比较是在观察到汇总结果之后做的，属于方向诊断。诊断中的目标文本特征使用在训练折内独立拟合的一元和二元 TF--IDF。另一项诊断利用复审后可得的父帖文本，估计特定词组表示的额外信息。
+
+\input{tables/budget-extended}
+
+\input{tables/cost}
+
+\input{tables/transitions}
+
+\end{document}

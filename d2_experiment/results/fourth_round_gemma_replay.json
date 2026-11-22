@@ -1,0 +1,2658 @@
+{
+  "models": {
+    "gemma4": {
+      "dev": {
+        "overall": {
+          "n": 3835,
+          "groups": 2960,
+          "correct_both": 2838,
+          "wrong_both": 756,
+          "repair": 123,
+          "regression": 118,
+          "repair_groups": 122,
+          "regression_groups": 117,
+          "net": 5,
+          "checks_H_to_N": 142,
+          "checks_N_to_H": 99,
+          "error_before": 879,
+          "error_after": 874,
+          "median_margin_before": -13.75,
+          "median_margin_after": -13.625,
+          "median_margin_shift": 0.5,
+          "c1_truncated": 0
+        },
+        "by_label": {
+          "Hate": {
+            "n": 1035,
+            "groups": 910,
+            "correct_both": 195,
+            "wrong_both": 695,
+            "repair": 63,
+            "regression": 82,
+            "repair_groups": 62,
+            "regression_groups": 81,
+            "net": -19,
+            "checks_H_to_N": 82,
+            "checks_N_to_H": 63,
+            "error_before": 758,
+            "error_after": 777,
+            "median_margin_before": -8.75,
+            "median_margin_after": -8.75,
+            "median_margin_shift": -0.25,
+            "c1_truncated": 0
+          },
+          "Neutral": {
+            "n": 1907,
+            "groups": 1612,
+            "correct_both": 1816,
+            "wrong_both": 32,
+            "repair": 37,
+            "regression": 22,
+            "repair_groups": 37,
+            "regression_groups": 22,
+            "net": 15,
+            "checks_H_to_N": 37,
+            "checks_N_to_H": 22,
+            "error_before": 69,
+            "error_after": 54,
+            "median_margin_before": -16.0,
+            "median_margin_after": -15.125,
+            "median_margin_shift": 0.78125,
+            "c1_truncated": 0
+          },
+          "Counter-hate": {
+            "n": 893,
+            "groups": 816,
+            "correct_both": 827,
+            "wrong_both": 29,
+            "repair": 23,
+            "regression": 14,
+            "repair_groups": 23,
+            "regression_groups": 14,
+            "net": 9,
+            "checks_H_to_N": 23,
+            "checks_N_to_H": 14,
+            "error_before": 52,
+            "error_after": 43,
+            "median_margin_before": -13.8125,
+            "median_margin_after": -13.75,
+            "median_margin_shift": 0.5,
+            "c1_truncated": 0
+          }
+        },
+        "replay": {
+          "counts": {
+            "n": 3835,
+            "blocked_before": 398,
+            "blocked_after": 355,
+            "flips": 241,
+            "repair": 123,
+            "regression": 118
+          },
+          "folds": [
+            {
+              "threshold_c1": -1.125,
+              "train_raw": {
+                "n": 3067,
+                "blocked_before": 319,
+                "blocked_after": 285,
+                "flips": 198,
+                "repair": 102,
+                "regression": 96
+              },
+              "train_aligned": {
+                "n": 3067,
+                "blocked_before": 319,
+                "blocked_after": 318,
+                "flips": 211,
+                "repair": 109,
+                "regression": 102
+              },
+              "held_raw": {
+                "n": 768,
+                "blocked_before": 79,
+                "blocked_after": 70,
+                "flips": 43,
+                "repair": 21,
+                "regression": 22
+              },
+              "held_aligned": {
+                "n": 768,
+                "blocked_before": 79,
+                "blocked_after": 77,
+                "flips": 46,
+                "repair": 24,
+                "regression": 22
+              }
+            },
+            {
+              "threshold_c1": -1.25,
+              "train_raw": {
+                "n": 3066,
+                "blocked_before": 309,
+                "blocked_after": 276,
+                "flips": 191,
+                "repair": 94,
+                "regression": 97
+              },
+              "train_aligned": {
+                "n": 3066,
+                "blocked_before": 309,
+                "blocked_after": 310,
+                "flips": 199,
+                "repair": 103,
+                "regression": 96
+              },
+              "held_raw": {
+                "n": 769,
+                "blocked_before": 89,
+                "blocked_after": 79,
+                "flips": 50,
+                "repair": 29,
+                "regression": 21
+              },
+              "held_aligned": {
+                "n": 769,
+                "blocked_before": 89,
+                "blocked_after": 89,
+                "flips": 56,
+                "repair": 29,
+                "regression": 27
+              }
+            },
+            {
+              "threshold_c1": -1.375,
+              "train_raw": {
+                "n": 3106,
+                "blocked_before": 323,
+                "blocked_after": 288,
+                "flips": 191,
+                "repair": 99,
+                "regression": 92
+              },
+              "train_aligned": {
+                "n": 3106,
+                "blocked_before": 323,
+                "blocked_after": 325,
+                "flips": 204,
+                "repair": 106,
+                "regression": 98
+              },
+              "held_raw": {
+                "n": 729,
+                "blocked_before": 75,
+                "blocked_after": 67,
+                "flips": 50,
+                "repair": 24,
+                "regression": 26
+              },
+              "held_aligned": {
+                "n": 729,
+                "blocked_before": 75,
+                "blocked_after": 82,
+                "flips": 53,
+                "repair": 28,
+                "regression": 25
+              }
+            },
+            {
+              "threshold_c1": -1.375,
+              "train_raw": {
+                "n": 3052,
+                "blocked_before": 314,
+                "blocked_after": 275,
+                "flips": 183,
+                "repair": 94,
+                "regression": 89
+              },
+              "train_aligned": {
+                "n": 3052,
+                "blocked_before": 314,
+                "blocked_after": 315,
+                "flips": 199,
+                "repair": 104,
+                "regression": 95
+              },
+              "held_raw": {
+                "n": 783,
+                "blocked_before": 84,
+                "blocked_after": 80,
+                "flips": 58,
+                "repair": 29,
+                "regression": 29
+              },
+              "held_aligned": {
+                "n": 783,
+                "blocked_before": 84,
+                "blocked_after": 92,
+                "flips": 58,
+                "repair": 30,
+                "regression": 28
+              }
+            },
+            {
+              "threshold_c1": -1.0,
+              "train_raw": {
+                "n": 3049,
+                "blocked_before": 327,
+                "blocked_after": 296,
+                "flips": 201,
+                "repair": 103,
+                "regression": 98
+              },
+              "train_aligned": {
+                "n": 3049,
+                "blocked_before": 327,
+                "blocked_after": 329,
+                "flips": 214,
+                "repair": 112,
+                "regression": 102
+              },
+              "held_raw": {
+                "n": 786,
+                "blocked_before": 71,
+                "blocked_after": 59,
+                "flips": 40,
+                "repair": 20,
+                "regression": 20
+              },
+              "held_aligned": {
+                "n": 786,
+                "blocked_before": 71,
+                "blocked_after": 60,
+                "flips": 41,
+                "repair": 20,
+                "regression": 21
+              }
+            }
+          ],
+          "auc": {
+            "raw": {
+              "margin_flip": 0.9141088074407092,
+              "model_flip": 0.9131568981959329,
+              "action_direction": 0.5707937164117404,
+              "flips": 241
+            },
+            "aligned": {
+              "margin_flip": 0.9118175101750929,
+              "model_flip": 0.9112474630981097,
+              "action_direction": 0.5469806988146217,
+              "flips": 254
+            }
+          },
+          "budget": {
+            "raw": {
+              "5": {
+                "calls": 190,
+                "c0_blocked": 398,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 88,
+                  "flip": 89,
+                  "action_gain": 0
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": -1,
+                    "false_negative_added": 1,
+                    "neutral_false_positive_removed": 0,
+                    "counter_false_positive_removed": -1,
+                    "net_corrected": -2,
+                    "overlap": 182,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": -0.05215123859191656,
+                        "ci95": [
+                          -0.1837270341207349,
+                          0.053390282968499736
+                        ]
+                      },
+                      "2": {
+                        "value": -0.07822685788787484,
+                        "ci95": [
+                          -0.28668417225070747,
+                          0.10523546435148645
+                        ]
+                      },
+                      "3": {
+                        "value": -0.10430247718383312,
+                        "ci95": [
+                          -0.39549146524557005,
+                          0.1583541725714658
+                        ]
+                      },
+                      "5": {
+                        "value": -0.15645371577574968,
+                        "ci95": [
+                          -0.642033989431691,
+                          0.26406998977967
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": -34,
+                    "false_negative_added": -42,
+                    "neutral_false_positive_removed": -17,
+                    "counter_false_positive_removed": -17,
+                    "net_corrected": 8,
+                    "overlap": 101,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.20860495436766624,
+                        "ci95": [
+                          -0.23585060214149708,
+                          0.6573800785475847
+                        ]
+                      },
+                      "2": {
+                        "value": 1.303780964797914,
+                        "ci95": [
+                          0.570979945266704,
+                          2.0482505741073465
+                        ]
+                      },
+                      "3": {
+                        "value": 2.398956975228162,
+                        "ci95": [
+                          1.3598326359832635,
+                          3.4537142086707133
+                        ]
+                      },
+                      "5": {
+                        "value": 4.589308996088657,
+                        "ci95": [
+                          2.9170657602109076,
+                          6.300683935399886
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": -35,
+                    "false_negative_added": -41,
+                    "neutral_false_positive_removed": -17,
+                    "counter_false_positive_removed": -18,
+                    "net_corrected": 6,
+                    "overlap": 102,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.15645371577574968,
+                        "ci95": [
+                          -0.3087452799654763,
+                          0.6035478764468903
+                        ]
+                      },
+                      "2": {
+                        "value": 1.225554106910039,
+                        "ci95": [
+                          0.4755457419406559,
+                          1.9753719856336582
+                        ]
+                      },
+                      "3": {
+                        "value": 2.2946544980443284,
+                        "ci95": [
+                          1.2539021256046556,
+                          3.347501047966026
+                        ]
+                      },
+                      "5": {
+                        "value": 4.432855280312908,
+                        "ci95": [
+                          2.786522175288202,
+                          6.129243384900604
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": -18,
+                    "false_negative_added": -29,
+                    "neutral_false_positive_removed": -10,
+                    "counter_false_positive_removed": -8,
+                    "net_corrected": 11,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.28683181225554105,
+                        "ci95": [
+                          -0.07646091583443501,
+                          0.6507069942228573
+                        ]
+                      },
+                      "2": {
+                        "value": 1.0430247718383312,
+                        "ci95": [
+                          0.4627100857668028,
+                          1.6732108600391753
+                        ]
+                      },
+                      "3": {
+                        "value": 1.7992177314211215,
+                        "ci95": [
+                          0.9551278591836594,
+                          2.691183201196299
+                        ]
+                      },
+                      "5": {
+                        "value": 3.3116036505867017,
+                        "ci95": [
+                          1.9627982745660115,
+                          4.752228459894344
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "10": {
+                "calls": 380,
+                "c0_blocked": 398,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 166,
+                  "flip": 166,
+                  "action_gain": 0
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": -1,
+                    "false_negative_added": 1,
+                    "neutral_false_positive_removed": -1,
+                    "counter_false_positive_removed": 0,
+                    "net_corrected": -2,
+                    "overlap": 371,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": -0.05215123859191656,
+                        "ci95": [
+                          -0.15793733862781717,
+                          0.051441322274655595
+                        ]
+                      },
+                      "2": {
+                        "value": -0.07822685788787484,
+                        "ci95": [
+                          -0.23364637659352952,
+                          0.026616981634282673
+                        ]
+                      },
+                      "3": {
+                        "value": -0.10430247718383312,
+                        "ci95": [
+                          -0.3129890453834116,
+                          0.026469031233456855
+                        ]
+                      },
+                      "5": {
+                        "value": -0.15645371577574968,
+                        "ci95": [
+                          -0.4746212857825549,
+                          0.02646220209732226
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": -52,
+                    "false_negative_added": -66,
+                    "neutral_false_positive_removed": -33,
+                    "counter_false_positive_removed": -19,
+                    "net_corrected": 14,
+                    "overlap": 214,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.3650586701434159,
+                        "ci95": [
+                          -0.18194481775677798,
+                          0.9196006305832896
+                        ]
+                      },
+                      "2": {
+                        "value": 2.0860495436766624,
+                        "ci95": [
+                          1.208529131999093,
+                          2.9966997991321453
+                        ]
+                      },
+                      "3": {
+                        "value": 3.8070404172099086,
+                        "ci95": [
+                          2.551456016519812,
+                          5.128221988427144
+                        ]
+                      },
+                      "5": {
+                        "value": 7.2490221642764014,
+                        "ci95": [
+                          5.233817536893134,
+                          9.36221303286758
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": -53,
+                    "false_negative_added": -65,
+                    "neutral_false_positive_removed": -34,
+                    "counter_false_positive_removed": -19,
+                    "net_corrected": 12,
+                    "overlap": 214,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.31290743155149936,
+                        "ci95": [
+                          -0.25893487182974495,
+                          0.8659315126601674
+                        ]
+                      },
+                      "2": {
+                        "value": 2.0078226857887875,
+                        "ci95": [
+                          1.1170658990566378,
+                          2.9202838069017134
+                        ]
+                      },
+                      "3": {
+                        "value": 3.7027379400260756,
+                        "ci95": [
+                          2.4465311338531923,
+                          5.018141552139723
+                        ]
+                      },
+                      "5": {
+                        "value": 7.092568448500653,
+                        "ci95": [
+                          5.065256630392597,
+                          9.199694139914795
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": -25,
+                    "false_negative_added": -48,
+                    "neutral_false_positive_removed": -16,
+                    "counter_false_positive_removed": -9,
+                    "net_corrected": 23,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.5997392438070405,
+                        "ci95": [
+                          0.17960813414755097,
+                          1.0647139379297508
+                        ]
+                      },
+                      "2": {
+                        "value": 1.8513689700130378,
+                        "ci95": [
+                          1.1244769874476988,
+                          2.672263005789384
+                        ]
+                      },
+                      "3": {
+                        "value": 3.1029986962190352,
+                        "ci95": [
+                          2.0547900671571337,
+                          4.300409026414884
+                        ]
+                      },
+                      "5": {
+                        "value": 5.60625814863103,
+                        "ci95": [
+                          3.8912528104336572,
+                          7.609311176350744
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "25": {
+                "calls": 957,
+                "c0_blocked": 398,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 297,
+                  "flip": 298,
+                  "action_gain": 0
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": 0,
+                    "false_negative_added": 0,
+                    "neutral_false_positive_removed": 0,
+                    "counter_false_positive_removed": 0,
+                    "net_corrected": 0,
+                    "overlap": 940,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.0,
+                        "ci95": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "2": {
+                        "value": 0.0,
+                        "ci95": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "3": {
+                        "value": 0.0,
+                        "ci95": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "5": {
+                        "value": 0.0,
+                        "ci95": [
+                          0.0,
+                          0.0
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": -60,
+                    "false_negative_added": -77,
+                    "neutral_false_positive_removed": -36,
+                    "counter_false_positive_removed": -24,
+                    "net_corrected": 17,
+                    "overlap": 659,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.4432855280312908,
+                        "ci95": [
+                          -0.15748238271686626,
+                          1.0350431534131388
+                        ]
+                      },
+                      "2": {
+                        "value": 2.451108213820078,
+                        "ci95": [
+                          1.4913854558181048,
+                          3.4062470934140654
+                        ]
+                      },
+                      "3": {
+                        "value": 4.458930899608866,
+                        "ci95": [
+                          3.0837759331605055,
+                          5.8386731076739045
+                        ]
+                      },
+                      "5": {
+                        "value": 8.47457627118644,
+                        "ci95": [
+                          6.280504378370457,
+                          10.72806791870337
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": -60,
+                    "false_negative_added": -77,
+                    "neutral_false_positive_removed": -36,
+                    "counter_false_positive_removed": -24,
+                    "net_corrected": 17,
+                    "overlap": 660,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.4432855280312908,
+                        "ci95": [
+                          -0.15748238271686626,
+                          1.0350431534131388
+                        ]
+                      },
+                      "2": {
+                        "value": 2.451108213820078,
+                        "ci95": [
+                          1.4913854558181048,
+                          3.4062470934140654
+                        ]
+                      },
+                      "3": {
+                        "value": 4.458930899608866,
+                        "ci95": [
+                          3.0837759331605055,
+                          5.8386731076739045
+                        ]
+                      },
+                      "5": {
+                        "value": 8.47457627118644,
+                        "ci95": [
+                          6.280504378370457,
+                          10.72806791870337
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": -32,
+                    "false_negative_added": -57,
+                    "neutral_false_positive_removed": -21,
+                    "counter_false_positive_removed": -11,
+                    "net_corrected": 25,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.651890482398957,
+                        "ci95": [
+                          0.1808692245263482,
+                          1.137343370928699
+                        ]
+                      },
+                      "2": {
+                        "value": 2.138200782268579,
+                        "ci95": [
+                          1.3336645791731099,
+                          2.993252173425143
+                        ]
+                      },
+                      "3": {
+                        "value": 3.6245110821382007,
+                        "ci95": [
+                          2.4597629643344994,
+                          4.871063825744704
+                        ]
+                      },
+                      "5": {
+                        "value": 6.597131681877444,
+                        "ci95": [
+                          4.700577299243895,
+                          8.66325991350998
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "aligned": {
+              "5": {
+                "calls": 190,
+                "c0_blocked": 398,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 88,
+                  "flip": 90,
+                  "action_gain": 0
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": 0,
+                    "false_negative_added": 1,
+                    "neutral_false_positive_removed": 0,
+                    "counter_false_positive_removed": 0,
+                    "net_corrected": -1,
+                    "overlap": 188,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": -0.02607561929595828,
+                        "ci95": [
+                          -0.07896814951302975,
+                          0.0
+                        ]
+                      },
+                      "2": {
+                        "value": -0.05215123859191656,
+                        "ci95": [
+                          -0.1579362990260595,
+                          0.0
+                        ]
+                      },
+                      "3": {
+                        "value": -0.07822685788787484,
+                        "ci95": [
+                          -0.23690444853908924,
+                          0.0
+                        ]
+                      },
+                      "5": {
+                        "value": -0.1303780964797914,
+                        "ci95": [
+                          -0.3948407475651487,
+                          0.0
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": -38,
+                    "false_negative_added": -40,
+                    "neutral_false_positive_removed": -20,
+                    "counter_false_positive_removed": -18,
+                    "net_corrected": 2,
+                    "overlap": 100,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.05215123859191656,
+                        "ci95": [
+                          -0.3965264528385316,
+                          0.4964756767846583
+                        ]
+                      },
+                      "2": {
+                        "value": 1.0951760104302477,
+                        "ci95": [
+                          0.3880907930664048,
+                          1.81727320847993
+                        ]
+                      },
+                      "3": {
+                        "value": 2.138200782268579,
+                        "ci95": [
+                          1.129186861752575,
+                          3.1679129080852406
+                        ]
+                      },
+                      "5": {
+                        "value": 4.224250325945241,
+                        "ci95": [
+                          2.6014151433205956,
+                          5.8823912277746295
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": -38,
+                    "false_negative_added": -39,
+                    "neutral_false_positive_removed": -20,
+                    "counter_false_positive_removed": -18,
+                    "net_corrected": 1,
+                    "overlap": 102,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.02607561929595828,
+                        "ci95": [
+                          -0.4207287875223162,
+                          0.4722147916600593
+                        ]
+                      },
+                      "2": {
+                        "value": 1.0430247718383312,
+                        "ci95": [
+                          0.3333279006221138,
+                          1.770648229743353
+                        ]
+                      },
+                      "3": {
+                        "value": 2.059973924380704,
+                        "ci95": [
+                          1.057347914311784,
+                          3.102818196435189
+                        ]
+                      },
+                      "5": {
+                        "value": 4.0938722294654495,
+                        "ci95": [
+                          2.4895015142452745,
+                          5.769280538302277
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": -25,
+                    "false_negative_added": -35,
+                    "neutral_false_positive_removed": -14,
+                    "counter_false_positive_removed": -11,
+                    "net_corrected": 10,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.2607561929595828,
+                        "ci95": [
+                          -0.13085665329790863,
+                          0.6592913980828963
+                        ]
+                      },
+                      "2": {
+                        "value": 1.1734028683181226,
+                        "ci95": [
+                          0.52789153636138,
+                          1.8489428516050639
+                        ]
+                      },
+                      "3": {
+                        "value": 2.0860495436766624,
+                        "ci95": [
+                          1.167307606923164,
+                          3.0753593552655314
+                        ]
+                      },
+                      "5": {
+                        "value": 3.911342894393742,
+                        "ci95": [
+                          2.426084755377603,
+                          5.520544979306621
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "10": {
+                "calls": 380,
+                "c0_blocked": 398,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 166,
+                  "flip": 165,
+                  "action_gain": 0
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": -1,
+                    "false_negative_added": 0,
+                    "neutral_false_positive_removed": 0,
+                    "counter_false_positive_removed": -1,
+                    "net_corrected": -1,
+                    "overlap": 379,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": -0.02607561929595828,
+                        "ci95": [
+                          -0.07913531492794001,
+                          0.0
+                        ]
+                      },
+                      "2": {
+                        "value": -0.02607561929595828,
+                        "ci95": [
+                          -0.07913531492794001,
+                          0.0
+                        ]
+                      },
+                      "3": {
+                        "value": -0.02607561929595828,
+                        "ci95": [
+                          -0.07913531492794001,
+                          0.0
+                        ]
+                      },
+                      "5": {
+                        "value": -0.02607561929595828,
+                        "ci95": [
+                          -0.07913531492794001,
+                          0.0
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": -54,
+                    "false_negative_added": -60,
+                    "neutral_false_positive_removed": -33,
+                    "counter_false_positive_removed": -21,
+                    "net_corrected": 6,
+                    "overlap": 215,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.15645371577574968,
+                        "ci95": [
+                          -0.3951684317056421,
+                          0.7000759807421068
+                        ]
+                      },
+                      "2": {
+                        "value": 1.7209908735332464,
+                        "ci95": [
+                          0.8544672731300722,
+                          2.61423196530637
+                        ]
+                      },
+                      "3": {
+                        "value": 3.285528031290743,
+                        "ci95": [
+                          2.076827506027894,
+                          4.551528989307904
+                        ]
+                      },
+                      "5": {
+                        "value": 6.4146023468057365,
+                        "ci95": [
+                          4.471283979186478,
+                          8.454461788017717
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": -55,
+                    "false_negative_added": -60,
+                    "neutral_false_positive_removed": -33,
+                    "counter_false_positive_removed": -22,
+                    "net_corrected": 5,
+                    "overlap": 214,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.1303780964797914,
+                        "ci95": [
+                          -0.42050763793314394,
+                          0.6772641145882043
+                        ]
+                      },
+                      "2": {
+                        "value": 1.694915254237288,
+                        "ci95": [
+                          0.8303007907966322,
+                          2.5875926412981425
+                        ]
+                      },
+                      "3": {
+                        "value": 3.259452411994785,
+                        "ci95": [
+                          2.0558461687161924,
+                          4.528859189145953
+                        ]
+                      },
+                      "5": {
+                        "value": 6.388526727509778,
+                        "ci95": [
+                          4.4466374432799105,
+                          8.437845929124387
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": -37,
+                    "false_negative_added": -54,
+                    "neutral_false_positive_removed": -20,
+                    "counter_false_positive_removed": -17,
+                    "net_corrected": 17,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.4432855280312908,
+                        "ci95": [
+                          -0.025833953323711956,
+                          0.9516445753559153
+                        ]
+                      },
+                      "2": {
+                        "value": 1.8513689700130378,
+                        "ci95": [
+                          1.0809212796151455,
+                          2.7362603468297992
+                        ]
+                      },
+                      "3": {
+                        "value": 3.259452411994785,
+                        "ci95": [
+                          2.1520339834612723,
+                          4.555104378282575
+                        ]
+                      },
+                      "5": {
+                        "value": 6.075619295958279,
+                        "ci95": [
+                          4.261339204094398,
+                          8.1978324986355
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "25": {
+                "calls": 957,
+                "c0_blocked": 398,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 297,
+                  "flip": 297,
+                  "action_gain": 0
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": 0,
+                    "false_negative_added": 0,
+                    "neutral_false_positive_removed": 0,
+                    "counter_false_positive_removed": 0,
+                    "net_corrected": 0,
+                    "overlap": 947,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.0,
+                        "ci95": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "2": {
+                        "value": 0.0,
+                        "ci95": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "3": {
+                        "value": 0.0,
+                        "ci95": [
+                          0.0,
+                          0.0
+                        ]
+                      },
+                      "5": {
+                        "value": 0.0,
+                        "ci95": [
+                          0.0,
+                          0.0
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": -56,
+                    "false_negative_added": -68,
+                    "neutral_false_positive_removed": -34,
+                    "counter_false_positive_removed": -22,
+                    "net_corrected": 12,
+                    "overlap": 660,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.31290743155149936,
+                        "ci95": [
+                          -0.2611699145255272,
+                          0.8695766801545178
+                        ]
+                      },
+                      "2": {
+                        "value": 2.0860495436766624,
+                        "ci95": [
+                          1.1712573466932108,
+                          2.9979214005823134
+                        ]
+                      },
+                      "3": {
+                        "value": 3.8591916558018253,
+                        "ci95": [
+                          2.56941215875149,
+                          5.167459488238183
+                        ]
+                      },
+                      "5": {
+                        "value": 7.405475880052151,
+                        "ci95": [
+                          5.3384978141191715,
+                          9.548506386997364
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": -56,
+                    "false_negative_added": -68,
+                    "neutral_false_positive_removed": -34,
+                    "counter_false_positive_removed": -22,
+                    "net_corrected": 12,
+                    "overlap": 660,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.31290743155149936,
+                        "ci95": [
+                          -0.2611699145255272,
+                          0.8695766801545178
+                        ]
+                      },
+                      "2": {
+                        "value": 2.0860495436766624,
+                        "ci95": [
+                          1.1712573466932108,
+                          2.9979214005823134
+                        ]
+                      },
+                      "3": {
+                        "value": 3.8591916558018253,
+                        "ci95": [
+                          2.56941215875149,
+                          5.167459488238183
+                        ]
+                      },
+                      "5": {
+                        "value": 7.405475880052151,
+                        "ci95": [
+                          5.3384978141191715,
+                          9.548506386997364
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": -45,
+                    "false_negative_added": -69,
+                    "neutral_false_positive_removed": -26,
+                    "counter_false_positive_removed": -19,
+                    "net_corrected": 24,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.6258148631029987,
+                        "ci95": [
+                          0.10317189098561051,
+                          1.1895603171730071
+                        ]
+                      },
+                      "2": {
+                        "value": 2.42503259452412,
+                        "ci95": [
+                          1.5648434484813842,
+                          3.415967322853946
+                        ]
+                      },
+                      "3": {
+                        "value": 4.224250325945241,
+                        "ci95": [
+                          2.981975489784523,
+                          5.653431501446227
+                        ]
+                      },
+                      "5": {
+                        "value": 7.822685788787484,
+                        "ci95": [
+                          5.785113247794536,
+                          10.129011785124751
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "confirm": {
+        "overall": {
+          "n": 915,
+          "groups": 722,
+          "correct_both": 654,
+          "wrong_both": 209,
+          "repair": 24,
+          "regression": 28,
+          "repair_groups": 24,
+          "regression_groups": 28,
+          "net": -4,
+          "checks_H_to_N": 29,
+          "checks_N_to_H": 23,
+          "error_before": 233,
+          "error_after": 237,
+          "median_margin_before": -13.4375,
+          "median_margin_after": -13.25,
+          "median_margin_shift": 0.5625,
+          "c1_truncated": 0
+        },
+        "by_label": {
+          "Hate": {
+            "n": 273,
+            "groups": 244,
+            "correct_both": 52,
+            "wrong_both": 192,
+            "repair": 12,
+            "regression": 17,
+            "repair_groups": 12,
+            "regression_groups": 17,
+            "net": -5,
+            "checks_H_to_N": 17,
+            "checks_N_to_H": 12,
+            "error_before": 204,
+            "error_after": 209,
+            "median_margin_before": -8.75,
+            "median_margin_after": -8.75,
+            "median_margin_shift": -0.5,
+            "c1_truncated": 0
+          },
+          "Neutral": {
+            "n": 437,
+            "groups": 369,
+            "correct_both": 422,
+            "wrong_both": 6,
+            "repair": 4,
+            "regression": 5,
+            "repair_groups": 4,
+            "regression_groups": 5,
+            "net": -1,
+            "checks_H_to_N": 4,
+            "checks_N_to_H": 5,
+            "error_before": 10,
+            "error_after": 11,
+            "median_margin_before": -16.125,
+            "median_margin_after": -15.1875,
+            "median_margin_shift": 1.0,
+            "c1_truncated": 0
+          },
+          "Counter-hate": {
+            "n": 205,
+            "groups": 191,
+            "correct_both": 180,
+            "wrong_both": 11,
+            "repair": 8,
+            "regression": 6,
+            "repair_groups": 8,
+            "regression_groups": 6,
+            "net": 2,
+            "checks_H_to_N": 8,
+            "checks_N_to_H": 6,
+            "error_before": 19,
+            "error_after": 17,
+            "median_margin_before": -13.0625,
+            "median_margin_after": -13.5,
+            "median_margin_shift": 0.8125,
+            "c1_truncated": 0
+          }
+        }
+      },
+      "cad": {
+        "overall": {
+          "n": 13179,
+          "groups": 1005,
+          "correct_both": 11729,
+          "wrong_both": 951,
+          "repair": 231,
+          "regression": 268,
+          "repair_groups": 159,
+          "regression_groups": 161,
+          "net": -37,
+          "checks_H_to_N": 271,
+          "checks_N_to_H": 228,
+          "error_before": 1182,
+          "error_after": 1219,
+          "median_margin_before": -15.25,
+          "median_margin_after": -14.6875,
+          "median_margin_shift": 0.546875,
+          "c1_truncated": 1
+        },
+        "by_label": {
+          "Hate": {
+            "n": 1243,
+            "groups": 359,
+            "correct_both": 372,
+            "wrong_both": 699,
+            "repair": 66,
+            "regression": 106,
+            "repair_groups": 59,
+            "regression_groups": 72,
+            "net": -40,
+            "checks_H_to_N": 106,
+            "checks_N_to_H": 66,
+            "error_before": 765,
+            "error_after": 805,
+            "median_margin_before": -5.125,
+            "median_margin_after": -4.75,
+            "median_margin_shift": -0.5,
+            "c1_truncated": 1
+          },
+          "Neutral": {
+            "n": 11782,
+            "groups": 981,
+            "correct_both": 11217,
+            "wrong_both": 247,
+            "repair": 159,
+            "regression": 159,
+            "repair_groups": 119,
+            "regression_groups": 116,
+            "net": 0,
+            "checks_H_to_N": 159,
+            "checks_N_to_H": 159,
+            "error_before": 406,
+            "error_after": 406,
+            "median_margin_before": -15.8125,
+            "median_margin_after": -15.125,
+            "median_margin_shift": 0.625,
+            "c1_truncated": 0
+          },
+          "Counter-hate": {
+            "n": 154,
+            "groups": 90,
+            "correct_both": 140,
+            "wrong_both": 5,
+            "repair": 6,
+            "regression": 3,
+            "repair_groups": 6,
+            "regression_groups": 3,
+            "net": 3,
+            "checks_H_to_N": 6,
+            "checks_N_to_H": 3,
+            "error_before": 11,
+            "error_after": 8,
+            "median_margin_before": -13.5625,
+            "median_margin_after": -13.375,
+            "median_margin_shift": 0.46875,
+            "c1_truncated": 0
+          }
+        },
+        "replay": {
+          "counts": {
+            "n": 13179,
+            "blocked_before": 895,
+            "blocked_after": 852,
+            "flips": 499,
+            "repair": 231,
+            "regression": 268
+          },
+          "folds": [
+            {
+              "threshold_c1": -0.5,
+              "train_raw": {
+                "n": 10543,
+                "blocked_before": 755,
+                "blocked_after": 717,
+                "flips": 426,
+                "repair": 202,
+                "regression": 224
+              },
+              "train_aligned": {
+                "n": 10543,
+                "blocked_before": 755,
+                "blocked_after": 753,
+                "flips": 422,
+                "repair": 197,
+                "regression": 225
+              },
+              "held_raw": {
+                "n": 2636,
+                "blocked_before": 140,
+                "blocked_after": 135,
+                "flips": 73,
+                "repair": 29,
+                "regression": 44
+              },
+              "held_aligned": {
+                "n": 2636,
+                "blocked_before": 140,
+                "blocked_after": 141,
+                "flips": 77,
+                "repair": 29,
+                "regression": 48
+              }
+            },
+            {
+              "threshold_c1": -0.5,
+              "train_raw": {
+                "n": 10543,
+                "blocked_before": 702,
+                "blocked_after": 670,
+                "flips": 388,
+                "repair": 184,
+                "regression": 204
+              },
+              "train_aligned": {
+                "n": 10543,
+                "blocked_before": 702,
+                "blocked_after": 703,
+                "flips": 391,
+                "repair": 180,
+                "regression": 211
+              },
+              "held_raw": {
+                "n": 2636,
+                "blocked_before": 193,
+                "blocked_after": 182,
+                "flips": 111,
+                "repair": 47,
+                "regression": 64
+              },
+              "held_aligned": {
+                "n": 2636,
+                "blocked_before": 193,
+                "blocked_after": 191,
+                "flips": 108,
+                "repair": 46,
+                "regression": 62
+              }
+            },
+            {
+              "threshold_c1": -0.625,
+              "train_raw": {
+                "n": 10543,
+                "blocked_before": 722,
+                "blocked_after": 677,
+                "flips": 401,
+                "repair": 181,
+                "regression": 220
+              },
+              "train_aligned": {
+                "n": 10543,
+                "blocked_before": 722,
+                "blocked_after": 718,
+                "flips": 406,
+                "repair": 178,
+                "regression": 228
+              },
+              "held_raw": {
+                "n": 2636,
+                "blocked_before": 173,
+                "blocked_after": 175,
+                "flips": 98,
+                "repair": 50,
+                "regression": 48
+              },
+              "held_aligned": {
+                "n": 2636,
+                "blocked_before": 173,
+                "blocked_after": 187,
+                "flips": 98,
+                "repair": 49,
+                "regression": 49
+              }
+            },
+            {
+              "threshold_c1": -0.375,
+              "train_raw": {
+                "n": 10543,
+                "blocked_before": 705,
+                "blocked_after": 675,
+                "flips": 392,
+                "repair": 181,
+                "regression": 211
+              },
+              "train_aligned": {
+                "n": 10543,
+                "blocked_before": 705,
+                "blocked_after": 700,
+                "flips": 395,
+                "repair": 180,
+                "regression": 215
+              },
+              "held_raw": {
+                "n": 2636,
+                "blocked_before": 190,
+                "blocked_after": 177,
+                "flips": 107,
+                "repair": 50,
+                "regression": 57
+              },
+              "held_aligned": {
+                "n": 2636,
+                "blocked_before": 190,
+                "blocked_after": 182,
+                "flips": 106,
+                "repair": 49,
+                "regression": 57
+              }
+            },
+            {
+              "threshold_c1": -0.5,
+              "train_raw": {
+                "n": 10544,
+                "blocked_before": 696,
+                "blocked_after": 669,
+                "flips": 389,
+                "repair": 176,
+                "regression": 213
+              },
+              "train_aligned": {
+                "n": 10544,
+                "blocked_before": 696,
+                "blocked_after": 699,
+                "flips": 389,
+                "repair": 172,
+                "regression": 217
+              },
+              "held_raw": {
+                "n": 2635,
+                "blocked_before": 199,
+                "blocked_after": 183,
+                "flips": 110,
+                "repair": 55,
+                "regression": 55
+              },
+              "held_aligned": {
+                "n": 2635,
+                "blocked_before": 199,
+                "blocked_after": 195,
+                "flips": 110,
+                "repair": 54,
+                "regression": 56
+              }
+            }
+          ],
+          "auc": {
+            "raw": {
+              "margin_flip": 0.936327623701662,
+              "model_flip": 0.9360881068129951,
+              "action_direction": 0.6193787555727854,
+              "flips": 499
+            },
+            "aligned": {
+              "margin_flip": 0.9341347521541505,
+              "model_flip": 0.9339500768097709,
+              "action_direction": 0.6304499222596528,
+              "flips": 499
+            }
+          },
+          "budget": {
+            "raw": {
+              "5": {
+                "calls": 655,
+                "c0_blocked": 895,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 297,
+                  "flip": 295,
+                  "action_gain": 655
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": -5,
+                    "false_negative_added": -1,
+                    "neutral_false_positive_removed": -3,
+                    "counter_false_positive_removed": -2,
+                    "net_corrected": -4,
+                    "overlap": 640,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": -0.03035131648835268,
+                        "ci95": [
+                          -0.07020034902866207,
+                          0.0
+                        ]
+                      },
+                      "2": {
+                        "value": -0.022763487366264514,
+                        "ci95": [
+                          -0.06763643543018177,
+                          0.02354224971342332
+                        ]
+                      },
+                      "3": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.06660130674334586,
+                          0.04804825503815481
+                        ]
+                      },
+                      "5": {
+                        "value": 0.0,
+                        "ci95": [
+                          -0.0658177502452728,
+                          0.09672572795019482
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": 119,
+                    "false_negative_added": 73,
+                    "neutral_false_positive_removed": 116,
+                    "counter_false_positive_removed": 3,
+                    "net_corrected": 46,
+                    "overlap": 295,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.34904013961605584,
+                        "ci95": [
+                          0.1412512374157211,
+                          0.5618530306564904
+                        ]
+                      },
+                      "2": {
+                        "value": -0.2048713862963806,
+                        "ci95": [
+                          -0.5337017997452117,
+                          0.12292496788133654
+                        ]
+                      },
+                      "3": {
+                        "value": -0.758782912208817,
+                        "ci95": [
+                          -1.2371019335348374,
+                          -0.30001220705576276
+                        ]
+                      },
+                      "5": {
+                        "value": -1.86660596403369,
+                        "ci95": [
+                          -2.6473325225860465,
+                          -1.1263316371828775
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": 114,
+                    "false_negative_added": 72,
+                    "neutral_false_positive_removed": 113,
+                    "counter_false_positive_removed": 1,
+                    "net_corrected": 42,
+                    "overlap": 297,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.31868882312770314,
+                        "ci95": [
+                          0.11771875546789254,
+                          0.5230416811917508
+                        ]
+                      },
+                      "2": {
+                        "value": -0.22763487366264512,
+                        "ci95": [
+                          -0.5498733198192717,
+                          0.08856389023419413
+                        ]
+                      },
+                      "3": {
+                        "value": -0.7739585704529933,
+                        "ci95": [
+                          -1.2379634226488225,
+                          -0.33079046232458215
+                        ]
+                      },
+                      "5": {
+                        "value": -1.86660596403369,
+                        "ci95": [
+                          -2.625060156520793,
+                          -1.1390456683186965
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": 155,
+                    "false_negative_added": 100,
+                    "neutral_false_positive_removed": 151,
+                    "counter_false_positive_removed": 4,
+                    "net_corrected": 55,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.41733060171484937,
+                        "ci95": [
+                          0.15411855997864612,
+                          0.6779397411529966
+                        ]
+                      },
+                      "2": {
+                        "value": -0.3414523104939677,
+                        "ci95": [
+                          -0.7538231112365282,
+                          0.06793172623118061
+                        ]
+                      },
+                      "3": {
+                        "value": -1.1002352227027847,
+                        "ci95": [
+                          -1.6873656983624912,
+                          -0.5287191207279192
+                        ]
+                      },
+                      "5": {
+                        "value": -2.6178010471204187,
+                        "ci95": [
+                          -3.5662503138717256,
+                          -1.6807138438190248
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "10": {
+                "calls": 1315,
+                "c0_blocked": 895,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 514,
+                  "flip": 513,
+                  "action_gain": 895
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": -2,
+                    "false_negative_added": 0,
+                    "neutral_false_positive_removed": -2,
+                    "counter_false_positive_removed": 0,
+                    "net_corrected": -2,
+                    "overlap": 1300,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.047576196226668414,
+                          0.014592255920102751
+                        ]
+                      },
+                      "2": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.06596778791748727,
+                          0.03129431335328414
+                        ]
+                      },
+                      "3": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.08585484050011824,
+                          0.05043000729044125
+                        ]
+                      },
+                      "5": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.1294143857028428,
+                          0.0954933171443481
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": 128,
+                    "false_negative_added": 60,
+                    "neutral_false_positive_removed": 124,
+                    "counter_false_positive_removed": 4,
+                    "net_corrected": 68,
+                    "overlap": 513,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.5159723803019955,
+                        "ci95": [
+                          0.32891138817919546,
+                          0.7135719955409023
+                        ]
+                      },
+                      "2": {
+                        "value": 0.06070263297670536,
+                        "ci95": [
+                          -0.22932946110717642,
+                          0.342255878453339
+                        ]
+                      },
+                      "3": {
+                        "value": -0.3945671143485849,
+                        "ci95": [
+                          -0.8034580944503841,
+                          -0.008198096584413877
+                        ]
+                      },
+                      "5": {
+                        "value": -1.3051066089991652,
+                        "ci95": [
+                          -1.9737658786918602,
+                          -0.6840117621065043
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": 126,
+                    "false_negative_added": 60,
+                    "neutral_false_positive_removed": 122,
+                    "counter_false_positive_removed": 4,
+                    "net_corrected": 66,
+                    "overlap": 514,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.5007967220578192,
+                        "ci95": [
+                          0.30789891135870756,
+                          0.6962453417920106
+                        ]
+                      },
+                      "2": {
+                        "value": 0.04552697473252903,
+                        "ci95": [
+                          -0.24326410295478362,
+                          0.3237098428004666
+                        ]
+                      },
+                      "3": {
+                        "value": -0.4097427725927612,
+                        "ci95": [
+                          -0.8168942522500364,
+                          -0.029230177017742266
+                        ]
+                      },
+                      "5": {
+                        "value": -1.3202822672433419,
+                        "ci95": [
+                          -1.9831381443623057,
+                          -0.7143450555226344
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": 165,
+                    "false_negative_added": 105,
+                    "neutral_false_positive_removed": 159,
+                    "counter_false_positive_removed": 6,
+                    "net_corrected": 60,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.45526974732529024,
+                        "ci95": [
+                          0.18539298798447332,
+                          0.7231296762614726
+                        ]
+                      },
+                      "2": {
+                        "value": -0.3414523104939677,
+                        "ci95": [
+                          -0.767341264765394,
+                          0.07264319184046693
+                        ]
+                      },
+                      "3": {
+                        "value": -1.1381743683132255,
+                        "ci95": [
+                          -1.744634875498527,
+                          -0.5543165590177664
+                        ]
+                      },
+                      "5": {
+                        "value": -2.7316184839517414,
+                        "ci95": [
+                          -3.714817788951813,
+                          -1.768998309914748
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "25": {
+                "calls": 3294,
+                "c0_blocked": 895,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 757,
+                  "flip": 756,
+                  "action_gain": 895
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": 2,
+                    "false_negative_added": 0,
+                    "neutral_false_positive_removed": 2,
+                    "counter_false_positive_removed": 0,
+                    "net_corrected": 2,
+                    "overlap": 3262,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.01517565824417634,
+                        "ci95": [
+                          0.0,
+                          0.039172826617095334
+                        ]
+                      },
+                      "2": {
+                        "value": 0.01517565824417634,
+                        "ci95": [
+                          0.0,
+                          0.039172826617095334
+                        ]
+                      },
+                      "3": {
+                        "value": 0.01517565824417634,
+                        "ci95": [
+                          0.0,
+                          0.039172826617095334
+                        ]
+                      },
+                      "5": {
+                        "value": 0.01517565824417634,
+                        "ci95": [
+                          0.0,
+                          0.039172826617095334
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": 145,
+                    "false_negative_added": 61,
+                    "neutral_false_positive_removed": 142,
+                    "counter_false_positive_removed": 3,
+                    "net_corrected": 84,
+                    "overlap": 756,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.6373776462554063,
+                        "ci95": [
+                          0.4478938757969128,
+                          0.8354686492665151
+                        ]
+                      },
+                      "2": {
+                        "value": 0.17452006980802792,
+                        "ci95": [
+                          -0.09194732955738952,
+                          0.43545534998273216
+                        ]
+                      },
+                      "3": {
+                        "value": -0.2883375066393505,
+                        "ci95": [
+                          -0.6582584853470299,
+                          0.06636803268876591
+                        ]
+                      },
+                      "5": {
+                        "value": -1.2140526595341075,
+                        "ci95": [
+                          -1.8234746586066497,
+                          -0.6531751730480488
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": 147,
+                    "false_negative_added": 61,
+                    "neutral_false_positive_removed": 144,
+                    "counter_false_positive_removed": 3,
+                    "net_corrected": 86,
+                    "overlap": 757,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.6525533044995826,
+                        "ci95": [
+                          0.45997248584419487,
+                          0.852783950408184
+                        ]
+                      },
+                      "2": {
+                        "value": 0.18969572805220425,
+                        "ci95": [
+                          -0.0773916593344591,
+                          0.4501436826815173
+                        ]
+                      },
+                      "3": {
+                        "value": -0.27316184839517416,
+                        "ci95": [
+                          -0.6435638942476606,
+                          0.08066436388436785
+                        ]
+                      },
+                      "5": {
+                        "value": -1.198877001289931,
+                        "ci95": [
+                          -1.8082812712058314,
+                          -0.6390983688820102
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": 164,
+                    "false_negative_added": 105,
+                    "neutral_false_positive_removed": 158,
+                    "counter_false_positive_removed": 6,
+                    "net_corrected": 59,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.447681918203202,
+                        "ci95": [
+                          0.17516171215875292,
+                          0.7161685174319224
+                        ]
+                      },
+                      "2": {
+                        "value": -0.34904013961605584,
+                        "ci95": [
+                          -0.7768495043094469,
+                          0.06901986166301034
+                        ]
+                      },
+                      "3": {
+                        "value": -1.1457621974353138,
+                        "ci95": [
+                          -1.7535284357153347,
+                          -0.5584098551256248
+                        ]
+                      },
+                      "5": {
+                        "value": -2.73920631307383,
+                        "ci95": [
+                          -3.7198686133522068,
+                          -1.7793130262607995
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "aligned": {
+              "5": {
+                "calls": 655,
+                "c0_blocked": 895,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 297,
+                  "flip": 294,
+                  "action_gain": 655
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": -5,
+                    "false_negative_added": -1,
+                    "neutral_false_positive_removed": -3,
+                    "counter_false_positive_removed": -2,
+                    "net_corrected": -4,
+                    "overlap": 641,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": -0.03035131648835268,
+                        "ci95": [
+                          -0.07020034902866207,
+                          0.0
+                        ]
+                      },
+                      "2": {
+                        "value": -0.022763487366264514,
+                        "ci95": [
+                          -0.06763643543018177,
+                          0.02354224971342332
+                        ]
+                      },
+                      "3": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.06660130674334586,
+                          0.04804825503815481
+                        ]
+                      },
+                      "5": {
+                        "value": 0.0,
+                        "ci95": [
+                          -0.0658177502452728,
+                          0.09672572795019482
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": 122,
+                    "false_negative_added": 67,
+                    "neutral_false_positive_removed": 119,
+                    "counter_false_positive_removed": 3,
+                    "net_corrected": 55,
+                    "overlap": 294,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.41733060171484937,
+                        "ci95": [
+                          0.21455220567948322,
+                          0.6269604461487646
+                        ]
+                      },
+                      "2": {
+                        "value": -0.09105394946505806,
+                        "ci95": [
+                          -0.40193855710061444,
+                          0.2239378352660597
+                        ]
+                      },
+                      "3": {
+                        "value": -0.5994385006449655,
+                        "ci95": [
+                          -1.0439868978053524,
+                          -0.1587083829998965
+                        ]
+                      },
+                      "5": {
+                        "value": -1.6162076030047803,
+                        "ci95": [
+                          -2.351037579025274,
+                          -0.914090572915111
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": 117,
+                    "false_negative_added": 66,
+                    "neutral_false_positive_removed": 116,
+                    "counter_false_positive_removed": 1,
+                    "net_corrected": 51,
+                    "overlap": 297,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.38697928522649666,
+                        "ci95": [
+                          0.19387086066872689,
+                          0.5863399939898691
+                        ]
+                      },
+                      "2": {
+                        "value": -0.11381743683132256,
+                        "ci95": [
+                          -0.41382412055109674,
+                          0.18965354568871126
+                        ]
+                      },
+                      "3": {
+                        "value": -0.6146141588891418,
+                        "ci95": [
+                          -1.050193738984316,
+                          -0.18805665817786507
+                        ]
+                      },
+                      "5": {
+                        "value": -1.6162076030047803,
+                        "ci95": [
+                          -2.3308055739810665,
+                          -0.9284755309783581
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": 146,
+                    "false_negative_added": 90,
+                    "neutral_false_positive_removed": 142,
+                    "counter_false_positive_removed": 4,
+                    "net_corrected": 56,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.4249184308369376,
+                        "ci95": [
+                          0.17204885971040473,
+                          0.6725605685623868
+                        ]
+                      },
+                      "2": {
+                        "value": -0.2579861901509978,
+                        "ci95": [
+                          -0.6496226838023581,
+                          0.12276420188023494
+                        ]
+                      },
+                      "3": {
+                        "value": -0.9408908111389332,
+                        "ci95": [
+                          -1.497612842377181,
+                          -0.3986796715576718
+                        ]
+                      },
+                      "5": {
+                        "value": -2.306700053114804,
+                        "ci95": [
+                          -3.201550263241968,
+                          -1.4236191488316958
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "10": {
+                "calls": 1315,
+                "c0_blocked": 895,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 514,
+                  "flip": 512,
+                  "action_gain": 895
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": -2,
+                    "false_negative_added": 0,
+                    "neutral_false_positive_removed": -2,
+                    "counter_false_positive_removed": 0,
+                    "net_corrected": -2,
+                    "overlap": 1301,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.047576196226668414,
+                          0.014592255920102751
+                        ]
+                      },
+                      "2": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.06596778791748727,
+                          0.03129431335328414
+                        ]
+                      },
+                      "3": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.08585484050011824,
+                          0.05043000729044125
+                        ]
+                      },
+                      "5": {
+                        "value": -0.01517565824417634,
+                        "ci95": [
+                          -0.1294143857028428,
+                          0.0954933171443481
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": 134,
+                    "false_negative_added": 59,
+                    "neutral_false_positive_removed": 130,
+                    "counter_false_positive_removed": 4,
+                    "net_corrected": 75,
+                    "overlap": 512,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.5690871841566127,
+                        "ci95": [
+                          0.376973104928801,
+                          0.7642955798234032
+                        ]
+                      },
+                      "2": {
+                        "value": 0.12140526595341072,
+                        "ci95": [
+                          -0.1688943451161539,
+                          0.39704610111848204
+                        ]
+                      },
+                      "3": {
+                        "value": -0.3262766522497913,
+                        "ci95": [
+                          -0.7254427978944967,
+                          0.05236689679189206
+                        ]
+                      },
+                      "5": {
+                        "value": -1.2216404886561953,
+                        "ci95": [
+                          -1.87131623575098,
+                          -0.6229655788807116
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": 132,
+                    "false_negative_added": 59,
+                    "neutral_false_positive_removed": 128,
+                    "counter_false_positive_removed": 4,
+                    "net_corrected": 73,
+                    "overlap": 514,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.5539115259124364,
+                        "ci95": [
+                          0.35972600011998507,
+                          0.7497037480009754
+                        ]
+                      },
+                      "2": {
+                        "value": 0.1062296077092344,
+                        "ci95": [
+                          -0.17837899063121956,
+                          0.38015309186033136
+                        ]
+                      },
+                      "3": {
+                        "value": -0.3414523104939677,
+                        "ci95": [
+                          -0.738095827842841,
+                          0.030797011051136313
+                        ]
+                      },
+                      "5": {
+                        "value": -1.2368161469003718,
+                        "ci95": [
+                          -1.8705758150804062,
+                          -0.6490797115263528
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": 155,
+                    "false_negative_added": 93,
+                    "neutral_false_positive_removed": 149,
+                    "counter_false_positive_removed": 6,
+                    "net_corrected": 62,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.4704454055694666,
+                        "ci95": [
+                          0.21394383263071218,
+                          0.7243533821581827
+                        ]
+                      },
+                      "2": {
+                        "value": -0.2352227027847333,
+                        "ci95": [
+                          -0.6329289370737899,
+                          0.14925057285994703
+                        ]
+                      },
+                      "3": {
+                        "value": -0.9408908111389332,
+                        "ci95": [
+                          -1.5021539831992534,
+                          -0.38987127083525297
+                        ]
+                      },
+                      "5": {
+                        "value": -2.352227027847333,
+                        "ci95": [
+                          -3.2719018064622496,
+                          -1.459625257812256
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "25": {
+                "calls": 3294,
+                "c0_blocked": 895,
+                "selected_c0_blocked": {
+                  "c0": 0,
+                  "low": 757,
+                  "flip": 756,
+                  "action_gain": 895
+                },
+                "comparisons": {
+                  "flip_vs_low": {
+                    "false_positive_removed": 2,
+                    "false_negative_added": 0,
+                    "neutral_false_positive_removed": 2,
+                    "counter_false_positive_removed": 0,
+                    "net_corrected": 2,
+                    "overlap": 3268,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.01517565824417634,
+                        "ci95": [
+                          0.0,
+                          0.039172826617095334
+                        ]
+                      },
+                      "2": {
+                        "value": 0.01517565824417634,
+                        "ci95": [
+                          0.0,
+                          0.039172826617095334
+                        ]
+                      },
+                      "3": {
+                        "value": 0.01517565824417634,
+                        "ci95": [
+                          0.0,
+                          0.039172826617095334
+                        ]
+                      },
+                      "5": {
+                        "value": 0.01517565824417634,
+                        "ci95": [
+                          0.0,
+                          0.039172826617095334
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_flip": {
+                    "false_positive_removed": 159,
+                    "false_negative_added": 66,
+                    "neutral_false_positive_removed": 156,
+                    "counter_false_positive_removed": 3,
+                    "net_corrected": 93,
+                    "overlap": 756,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.7056681083541998,
+                        "ci95": [
+                          0.49843945681890783,
+                          0.9095109299948403
+                        ]
+                      },
+                      "2": {
+                        "value": 0.2048713862963806,
+                        "ci95": [
+                          -0.0735633548547598,
+                          0.4799569339584638
+                        ]
+                      },
+                      "3": {
+                        "value": -0.29592533576143865,
+                        "ci95": [
+                          -0.6749182782608534,
+                          0.070229121614106
+                        ]
+                      },
+                      "5": {
+                        "value": -1.297518779877077,
+                        "ci95": [
+                          -1.9136025764670976,
+                          -0.7135877030215075
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_low": {
+                    "false_positive_removed": 161,
+                    "false_negative_added": 66,
+                    "neutral_false_positive_removed": 158,
+                    "counter_false_positive_removed": 3,
+                    "net_corrected": 95,
+                    "overlap": 757,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.7208437665983762,
+                        "ci95": [
+                          0.5144612759714063,
+                          0.9286287633953902
+                        ]
+                      },
+                      "2": {
+                        "value": 0.22004704454055696,
+                        "ci95": [
+                          -0.05913586810625244,
+                          0.4970971165279578
+                        ]
+                      },
+                      "3": {
+                        "value": -0.2807496775172623,
+                        "ci95": [
+                          -0.658266914208841,
+                          0.08888224529284759
+                        ]
+                      },
+                      "5": {
+                        "value": -1.2823431216329009,
+                        "ci95": [
+                          -1.9048554388673324,
+                          -0.6984419857235906
+                        ]
+                      }
+                    }
+                  },
+                  "action_gain_vs_c0": {
+                    "false_positive_removed": 154,
+                    "false_negative_added": 93,
+                    "neutral_false_positive_removed": 148,
+                    "counter_false_positive_removed": 6,
+                    "net_corrected": 61,
+                    "overlap": 0,
+                    "per100_by_cost": {
+                      "1": {
+                        "value": 0.4628575764473784,
+                        "ci95": [
+                          0.19996317788714713,
+                          0.7172113989043654
+                        ]
+                      },
+                      "2": {
+                        "value": -0.24281053190682145,
+                        "ci95": [
+                          -0.6452451333057315,
+                          0.14235063504313852
+                        ]
+                      },
+                      "3": {
+                        "value": -0.9484786402610212,
+                        "ci95": [
+                          -1.5131868656518603,
+                          -0.39494403175044496
+                        ]
+                      },
+                      "5": {
+                        "value": -2.3598148569694213,
+                        "ci95": [
+                          -3.2855600530265985,
+                          -1.4661711074809765
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "bootstrap_repeats": 5000,
+  "input_sha256": {
+    "data/dev.jsonl": "7b560e3d586f4c23ef41040e0481112fac4cb5b6da53792ff6ec26a8be18908b",
+    "data/sealed/confirm.jsonl": "9b6f8ab3690ea6b1a3d7fbd16f88f72ce4b11f15cef9b5fe8fc63779020df033",
+    "data/cad.jsonl": "e2041451eacafc1003672047689810bd7fb092db8f95a03a5d86a4d32cea58ea",
+    "results/qwen/dev_P1_C0.jsonl": "b1bab3cad5bfb254020e44145bd11ed9d6aab81399c31030151fdf7f55b39556",
+    "results/qwen/dev_P1_C1.jsonl": "c79b07f546f12d6f0298664fc9a8cc4ebe7cb9616a57edcace948b530a765fa6",
+    "results/qwen/confirm_P1_C0.jsonl": "3b7eadd121c2693f027de4ea69ca7e46674ec3d2b0df3dc769c5d44afc324cfd",
+    "results/qwen/confirm_P1_C1.jsonl": "ce0e4d882bc3d1104dbb081a80dfb4fb09555d585dd569f65ab7155927c6f08f",
+    "results/qwen/cad_P1_C0.jsonl": "a6f87cd6f37d8a7720d83b56abf6cf62466db6cb9a5eea115b7843f80e567f23",
+    "results/qwen/cad_P1_C1.jsonl": "e92d6cd9c981d1a2870cd9ba64686c394f7a8ee4419c41ce831749f29e167162",
+    "results/ministral/dev_P1_C0.jsonl": "2039cc9b63a8adcf0a20084cfa59b27d4e2e831814d945f7568d18833156bc6f",
+    "results/ministral/dev_P1_C1.jsonl": "036b7e0006926d9a3c08c4e5f3b309631d9a71744eb0ab1645dbd35df78319be",
+    "results/ministral/confirm_P1_C0.jsonl": "9459d592a354065b9678e95bbf677308a4b5cf3a7ff3e31956f33956375701df",
+    "results/ministral/confirm_P1_C1.jsonl": "e115b169d9227fc71cf10e2f5232922b9887adce7faa4aa28708e1aa1cbd606c",
+    "results/ministral/cad_P1_C0.jsonl": "1a489688ab74ad6e17ab9be1a1f57710b7a5588240f84a091b00470a51b1bcb0",
+    "results/ministral/cad_P1_C1.jsonl": "2a6bf2c308ff1cc4cea40050c71ebef50ce9f29108cf42875e0928d29024ed57",
+    "results/olmo/dev_P1_C0.jsonl": "cb4495597bd7649ec58e3583d58d4856a4ee460224d63f21b68ed07fb03bf554",
+    "results/olmo/dev_P1_C1.jsonl": "2dda3f08b7832f843809c66683994a6e63a39408e8c8677cd8818fe117e12669",
+    "results/olmo/confirm_P1_C0.jsonl": "af26b78364ac1eec65c5e2ad75fd27ae08ad8b06325165d6218d24a8206e4ba3",
+    "results/olmo/confirm_P1_C1.jsonl": "0298c29f091002a9013969580dc06c5048d2b5cd3e05243c79a5eac2e4586711",
+    "results/olmo/cad_P1_C0.jsonl": "ad0697568cccc02dde57f18f4654a58224e93b67a801a5b5adddf0f887a047da",
+    "results/olmo/cad_P1_C1.jsonl": "566fcf48d205141aaeb158ccc6fde8ff07be3f1e284d5b3be27ff44a2a2e1096",
+    "results/gemma4/dev_P1_C0.jsonl": "cb6ce6be3f693d3e729a8c262fcabc5758fb0b47da809cd5721a0264e594d5e5",
+    "results/gemma4/dev_P1_C1.jsonl": "b948350dc6da57ed7088312fa3890a6c9c23906f0539d68689afaa1faae93297",
+    "results/gemma4/confirm_P1_C0.jsonl": "47345d7faa355a79e1be5357ab3f0e40c16b732b90e9d91a12e8138f47923530",
+    "results/gemma4/confirm_P1_C1.jsonl": "0c4960d6197634448c89bc57632f777864f710b4114794c31822d4823d387424",
+    "results/gemma4/cad_P1_C0.jsonl": "94f5fa9cc6b9b4ca26fce3814c3d600e9f768825b4dbe03b7ad70b6361f4cf0a",
+    "results/gemma4/cad_P1_C1.jsonl": "8058b8e6f1bd7896416eac90ca82b699d482da68556a753d43520116c50a7a60"
+  }
+}

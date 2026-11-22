@@ -1,0 +1,100 @@
+{
+  "unique_cad_parents": 8305,
+  "cue_by_parent_annotation": {
+    "neutral_hit": 1675,
+    "neutral_no_hit": 5074,
+    "abuse_hit": 534,
+    "abuse_no_hit": 902
+  },
+  "locked_c2_recipients": 12246,
+  "matched_binary_parent_annotations": {
+    "same_binary_annotation": 8456,
+    "different_binary_annotation": 3384
+  },
+  "same_annotation_effects": {
+    "C2_vs_C0": {
+      "n": 8456,
+      "net_per100": -0.15373699148533587,
+      "ci95": [
+        -0.62807321447253,
+        0.3225677365181384
+      ]
+    },
+    "C1_vs_C2": {
+      "n": 8456,
+      "net_per100": -1.229895931882687,
+      "ci95": [
+        -1.8269753507668733,
+        -0.6626197180396349
+      ]
+    }
+  },
+  "actual_prompt_tokens": {
+    "gold_dev": {
+      "arms": {
+        "C0": {
+          "median": 159.0,
+          "p95": 167.0
+        },
+        "C1": {
+          "median": 197.0,
+          "p95": 307.0
+        },
+        "C2": {
+          "median": 197.0,
+          "p95": 307.0
+        },
+        "C3": {
+          "median": 198.0,
+          "p95": 309.0
+        }
+      },
+      "true_minus_mismatch_abs_p95": 8.149999999999636,
+      "mask_minus_true_hits_median": 2.0
+    },
+    "gold_confirm": {
+      "arms": {
+        "C0": {
+          "median": 159.0,
+          "p95": 167.0
+        },
+        "C1": {
+          "median": 195.0,
+          "p95": 294.25
+        },
+        "C2": {
+          "median": 194.0,
+          "p95": 292.75
+        },
+        "C3": {
+          "median": 195.0,
+          "p95": 296.5
+        }
+      },
+      "true_minus_mismatch_abs_p95": 10.0,
+      "mask_minus_true_hits_median": 2.0
+    },
+    "cad": {
+      "arms": {
+        "C0": {
+          "median": 166.0,
+          "p95": 274.0
+        },
+        "C1": {
+          "median": 202.0,
+          "p95": 443.0
+        },
+        "C2": {
+          "median": 202.0,
+          "p95": 445.0
+        },
+        "C3": {
+          "median": 202.0,
+          "p95": 446.5
+        }
+      },
+      "true_minus_mismatch_abs_p95": 17.0,
+      "mask_minus_true_hits_median": 2.0
+    }
+  }
+}

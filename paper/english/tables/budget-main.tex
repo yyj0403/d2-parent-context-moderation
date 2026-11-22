@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Blocks selected & Flip $-$ Margin & Action $-$ Flip & Action $-$ Margin \\
+\midrule
+Qwen2.5 & 655/1,410 & $ -0.038 [-0.100, +0.023] $ & $ +1.040 [+0.777, +1.309] $ & $ +1.002 [+0.737, +1.271] $ \\
+Ministral 3 & 655/1,129 & $ -0.015 [-0.053, +0.022] $ & $ +0.721 [+0.505, +0.936] $ & $ +0.706 [+0.491, +0.924] $ \\
+Olmo 3 & 295/359 & $ -0.030 [-0.070, +0.007] $ & $ -0.015 [-0.198, +0.171] $ & $ -0.046 [-0.233, +0.145] $ \\
+Gemma 4 & 655/895 & $ -0.030 [-0.070, 0.000] $ & $ +0.417 [+0.215, +0.627] $ & $ +0.387 [+0.194, +0.586] $ \\
+\bottomrule
+\end{tabular}
+\caption{CAD at 5\% review coverage (655 calls) after C1 threshold alignment. Values are differences in net corrections per 100 targets with 95\% paired thread intervals. Blocks selected are Action selections from the first-pass block group over the size of that group.}
+\label{tab:budget}
+\end{table*}

@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+模型 & 集合 & 两轮均正确 & 两轮均错误 & 纠错 & 引错 & 每百条净值 \\
+\midrule
+Qwen2.5 & Gold 开发 & 2,760 & 694 & 198 & 183 & $ +0.391 $ \\
+Qwen2.5 & Gold 确认 & 632 & 174 & 62 & 47 & $ +1.639 $ \\
+Qwen2.5 & CAD & 11,130 & 1,152 & 379 & 518 & $ -1.055 $ \\
+Ministral 3 & Gold 开发 & 2,801 & 717 & 155 & 162 & $ -0.183 $ \\
+Ministral 3 & Gold 确认 & 644 & 178 & 50 & 43 & $ +0.765 $ \\
+Ministral 3 & CAD & 11,329 & 1,060 & 306 & 484 & $ -1.351 $ \\
+Olmo 3 & Gold 开发 & 2,783 & 861 & 77 & 114 & $ -0.965 $ \\
+Olmo 3 & Gold 确认 & 637 & 221 & 32 & 25 & $ +0.765 $ \\
+Olmo 3 & CAD & 11,751 & 1,089 & 145 & 194 & $ -0.372 $ \\
+Gemma 4 & Gold 开发 & 2,838 & 756 & 123 & 118 & $ +0.130 $ \\
+Gemma 4 & Gold 确认 & 654 & 209 & 24 & 28 & $ -0.437 $ \\
+Gemma 4 & CAD & 11,729 & 951 & 231 & 268 & $ -0.281 $ \\
+\bottomrule
+\end{tabular}
+\caption{原阈值下全量目标从 C0 到 C1 的转移。同一目标在两种输入下均使用相同参考标签。}
+\label{tab:transitions}
+\end{table*}
