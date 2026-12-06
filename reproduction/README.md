@@ -1,3 +1,5 @@
+For the 2026-12-06 paper update, see the [numeric follow-up instructions](followup/README.md).
+
 # Reproduction
 
 ## CPU verification from published scores

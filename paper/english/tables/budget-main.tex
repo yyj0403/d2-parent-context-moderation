@@ -1,17 +1,35 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lrrrr@{}}
+\setlength{\tabcolsep}{6.5pt}
+\textbf{A. Equal calls, equal error costs (original None working point, aligned True)}\par\smallskip
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-Model & Blocks selected & Flip $-$ Margin & Action $-$ Flip & Action $-$ Margin \\
+Model & Action blocks selected & Action $-$ Flip & Block First $-$ Low Conf. & Action $-$ Block First \\
 \midrule
-Qwen2.5 & 655/1,410 & $ -0.038 [-0.100, +0.023] $ & $ +1.040 [+0.777, +1.309] $ & $ +1.002 [+0.737, +1.271] $ \\
-Ministral 3 & 655/1,129 & $ -0.015 [-0.053, +0.022] $ & $ +0.721 [+0.505, +0.936] $ & $ +0.706 [+0.491, +0.924] $ \\
-Olmo 3 & 295/359 & $ -0.030 [-0.070, +0.007] $ & $ -0.015 [-0.198, +0.171] $ & $ -0.046 [-0.233, +0.145] $ \\
-Gemma 4 & 655/895 & $ -0.030 [-0.070, 0.000] $ & $ +0.417 [+0.215, +0.627] $ & $ +0.387 [+0.194, +0.586] $ \\
+Qwen2.5 & 655/1,410 & \shortstack{$+1.040$\\ $[+0.777, +1.309]$} & \shortstack{$+1.002$\\ $[+0.740, +1.268]$} & \shortstack{$0.000$\\ $[-0.030, +0.030]$} \\
+\addlinespace[4pt]
+Ministral 3 & 655/1,129 & \shortstack{$+0.721$\\ $[+0.505, +0.936]$} & \shortstack{$+0.713$\\ $[+0.498, +0.927]$} & \shortstack{$-0.008$\\ $[-0.042, +0.024]$} \\
+\addlinespace[4pt]
+Gemma 4 & 655/895 & \shortstack{$+0.417$\\ $[+0.215, +0.627]$} & \shortstack{$+0.395$\\ $[+0.199, +0.594]$} & \shortstack{$-0.008$\\ $[-0.024, 0.000]$} \\
+\addlinespace[4pt]
+Olmo 3 & 295/359 & \shortstack{$-0.015$\\ $[-0.198, +0.171]$} & \shortstack{$-0.030$\\ $[-0.151, +0.085]$} & \shortstack{$-0.015$\\ $[-0.167, +0.134]$} \\
 \bottomrule
 \end{tabular}
-\caption{CAD at 5\% review coverage (655 calls) after C1 threshold alignment. Values are differences in net corrections per 100 targets with 95\% paired thread intervals. Blocks selected are Action selections from the first-pass block group over the size of that group.}
+\par\medskip\textbf{B. Nested review minus zero-call baseline sharing the same cost-tuned first-pass threshold $t_0(k)$}\par\smallskip
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & $k=1$ & $k=2$ & $k=3$ & $k=5$ \\
+\midrule
+Qwen2.5 & \shortstack{$-0.091$\\ $[-0.255, +0.068]$} & \shortstack{$+0.068$\\ $[-0.238, +0.388]$} & \shortstack{$-0.129$\\ $[-0.563, +0.307]$} & \shortstack{$+0.493$\\ $[-0.118, +1.080]$} \\
+\addlinespace[4pt]
+Ministral 3 & \shortstack{$+0.076$\\ $[-0.152, +0.329]$} & \shortstack{$-0.167$\\ $[-0.429, +0.091]$} & \shortstack{$+0.061$\\ $[-0.429, +0.553]$} & \shortstack{$+0.561^{\dagger}$\\ $[+0.041, +1.079]$} \\
+\addlinespace[4pt]
+Gemma 4 & \shortstack{$-0.106$\\ $[-0.274, +0.060]$} & \shortstack{$+0.068$\\ $[-0.212, +0.352]$} & \shortstack{$-0.099$\\ $[-0.473, +0.252]$} & \shortstack{$+0.349$\\ $[-0.101, +0.839]$} \\
+\addlinespace[4pt]
+Olmo 3 & \shortstack{$0.000$\\ $[0.000, 0.000]$} & \shortstack{$+0.159$\\ $[-0.300, +0.606]$} & \shortstack{$+0.137$\\ $[-0.250, +0.522]$} & \shortstack{$-0.182$\\ $[-0.442, +0.067]$} \\
+\bottomrule
+\end{tabular}
+\caption{Five-percent CAD review (655 calls, 13,179 targets). \textbf{Panel A} compares equal-call selection policies at the original No-Parent (\ArmNone) threshold and aligned True-Parent (\ArmTrue) threshold. \textbf{Panel B} compares 655 nested parent-review calls against a zero-call baseline when both share the exact same outer-fold cost-tuned first-pass threshold $t_0(k)$ for miss-to-false-block ratio $k$. Values are weighted errors saved per 100 targets with unadjusted 95\% paired thread intervals. $^{\dagger}$Sole cell with an unadjusted interval above zero (FN $542\to 519$, FP $1,337\to 1,378$); its 16-comparison Bonferroni-adjusted interval is $[-0.194, +1.384]$.}
 \label{tab:budget}
 \end{table*}

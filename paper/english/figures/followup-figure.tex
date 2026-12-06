@@ -1,0 +1,206 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=stealth]
+  % ==================== PANEL A: C4 vs Matched-Flip Controls ====================
+  \begin{scope}[xshift=0cm, yshift=0cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (-1.35, 3.72) {A. Filler minus matched-flip controls};
+    % Coordinate mapping: x in [-0.20, 0.65] -> [0, 5.4] => scale = 5.4 / 0.85 = 6.3529
+    % x_plot(v) = (v + 0.20) * 6.3529
+    % Zero line: x_plot(0) = 1.2706
+
+    % Alternating subtle row bands for visual grouping
+    \fill[gray!7] (0, 1.78) rectangle (5.40, 2.52);
+    \fill[gray!7] (0, 0.28) rectangle (5.40, 1.02);
+
+    % Directional cues above plot
+    \node[anchor=east, font=\tiny, text=black!65] at (1.20, 3.38) {$\leftarrow$ Control higher};
+    \node[anchor=west, font=\tiny, text=black!65] at (1.35, 3.38) {Neutral-Filler (Filler) higher $\rightarrow$};
+
+    \draw[dashed, gray!75, line width=0.6pt] (1.2706, 0.25) -- (1.2706, 3.28);
+
+    % Axes
+    \draw[black!80, line width=0.6pt] (0, 0.25) -- (5.40, 0.25);
+    \draw[black!80, line width=0.6pt] (0, 0.25) -- (0, 3.28);
+    \foreach \val/\lbl in {-0.2/{-0.2}, 0.0/{0.0}, 0.2/{0.2}, 0.4/{0.4}, 0.6/{0.6}} {
+      \pgfmathsetmacro{\xp}{(\val + 0.20) * 6.3529}
+      \draw[black!80] (\xp, 0.25) -- (\xp, 0.16);
+      \node[anchor=north] at (\xp, 0.14) {\lbl};
+    }
+    \node[anchor=north, font=\scriptsize] at (2.70, -0.25) {Net corrections diff. per 100 matched targets};
+
+    % Model rows: Qwen (y=2.9), Ministral (y=2.15), Gemma (y=1.4), Olmo (y=0.65)
+    \foreach \y/\mlbl in {2.90/{Qwen2.5}, 2.15/{Ministral 3}, 1.40/{Gemma 4}, 0.65/{Olmo 3}} {
+      \draw[black!80] (0, \y) -- (-0.08, \y);
+      \node[anchor=east] at (-0.12, \y) {\mlbl};
+    }
+
+    % Colors
+    \definecolor{cRand}{RGB}{31, 97, 141}
+    \definecolor{cNear}{RGB}{192, 86, 33}
+
+    % Qwen2.5: Rand +0.148 [-0.001, +0.296], Near +0.180 [-0.025, +0.384]
+    \draw[cRand, line width=1.0pt] (1.264, 3.02) -- (3.151, 3.02);
+    \draw[cRand, line width=0.8pt] (1.264, 2.96) -- (1.264, 3.08) (3.151, 2.96) -- (3.151, 3.08);
+    \fill[cRand] (2.211, 3.02) circle (2.0pt);
+
+    \draw[cNear, line width=1.0pt] (1.112, 2.78) -- (3.710, 2.78);
+    \draw[cNear, line width=0.8pt] (1.112, 2.72) -- (1.112, 2.84) (3.710, 2.72) -- (3.710, 2.84);
+    \fill[cNear] (2.414, 2.78) circle (2.0pt);
+
+    % Ministral 3: Rand +0.287 [+0.116, +0.459], Near +0.082 [-0.136, +0.300]
+    \draw[cRand, line width=1.0pt] (2.008, 2.27) -- (4.187, 2.27);
+    \draw[cRand, line width=0.8pt] (2.008, 2.21) -- (2.008, 2.33) (4.187, 2.21) -- (4.187, 2.33);
+    \fill[cRand] (3.094, 2.27) circle (2.0pt);
+
+    \draw[cNear, line width=1.0pt] (0.407, 2.03) -- (3.176, 2.03);
+    \draw[cNear, line width=0.8pt] (0.407, 1.97) -- (0.407, 2.09) (3.176, 1.97) -- (3.176, 2.09);
+    \fill[cNear] (1.792, 2.03) circle (2.0pt);
+
+    % Gemma 4: Rand +0.409 [+0.208, +0.612], Near +0.082 [-0.149, +0.321]
+    \draw[cRand, line width=1.0pt] (2.592, 1.52) -- (5.159, 1.52);
+    \draw[cRand, line width=0.8pt] (2.592, 1.46) -- (2.592, 1.58) (5.159, 1.46) -- (5.159, 1.58);
+    \fill[cRand] (3.869, 1.52) circle (2.0pt);
+
+    \draw[cNear, line width=1.0pt] (0.324, 1.28) -- (3.310, 1.28);
+    \draw[cNear, line width=0.8pt] (0.324, 1.22) -- (0.324, 1.34) (3.310, 1.22) -- (3.310, 1.34);
+    \fill[cNear] (1.792, 1.28) circle (2.0pt);
+
+    % Olmo 3: Rand +0.093 [+0.020, +0.170], Near +0.082 [0.000, +0.170]
+    \draw[cRand, line width=1.0pt] (1.398, 0.77) -- (2.351, 0.77);
+    \draw[cRand, line width=0.8pt] (1.398, 0.71) -- (1.398, 0.83) (2.351, 0.71) -- (2.351, 0.83);
+    \fill[cRand] (1.861, 0.77) circle (2.0pt);
+
+    \draw[cNear, line width=1.0pt] (1.271, 0.53) -- (2.351, 0.53);
+    \draw[cNear, line width=0.8pt] (1.271, 0.47) -- (1.271, 0.59) (2.351, 0.47) -- (2.351, 0.59);
+    \fill[cNear] (1.792, 0.53) circle (2.0pt);
+
+    % Legend A
+    \draw[cRand, line width=1.0pt] (0.20, -0.78) -- (0.60, -0.78);
+    \fill[cRand] (0.40, -0.78) circle (2.0pt);
+    \node[anchor=west] at (0.65, -0.78) {Filler $-$ Random flip};
+
+    \draw[cNear, line width=1.0pt] (2.88, -0.78) -- (3.28, -0.78);
+    \fill[cNear] (3.08, -0.78) circle (2.0pt);
+    \node[anchor=west] at (3.33, -0.78) {Filler $-$ Near-threshold};
+  \end{scope}
+
+  % ==================== PANEL B: Shared First-Pass Threshold (Grouped Bars + 95% CI) ====================
+  \begin{scope}[xshift=7.35cm, yshift=0cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (-0.85, 3.72) {B. Nested review minus shared cost-tuned None};
+    % Coordinate mapping: y in [-0.65, 1.15] -> [0.25, 3.30] => height = 3.05, range = 1.80, scale = 1.6944
+    % y_plot(v) = 0.25 + (v + 0.65) * 1.6944
+    % Zero line: y0 = 1.3514
+
+    % Subtle horizontal grid lines
+    \foreach \val in {-0.50, -0.25, 0.25, 0.50, 0.75, 1.00} {
+      \pgfmathsetmacro{\yp}{0.25 + (\val + 0.65) * 1.6944}
+      \draw[gray!20, line width=0.4pt] (0, \yp) -- (6.20, \yp);
+    }
+
+    % Directional cues inside plot
+    \node[anchor=west, font=\tiny, text=black!65] at (0.10, 3.12) {$\uparrow$ Review saves errors};
+    \node[anchor=west, font=\tiny, text=black!65] at (0.10, 0.42) {$\downarrow$ Zero-call None better};
+
+    % Axes
+    \draw[black!80, line width=0.6pt] (0, 0.25) -- (6.20, 0.25);
+    \draw[black!80, line width=0.6pt] (0, 0.25) -- (0, 3.30);
+
+    \foreach \val/\lbl in {-0.50/{-0.50}, -0.25/{-0.25}, 0.00/{0.00}, 0.25/{0.25}, 0.50/{0.50}, 0.75/{0.75}, 1.00/{1.00}} {
+      \pgfmathsetmacro{\yp}{0.25 + (\val + 0.65) * 1.6944}
+      \draw[black!80] (0, \yp) -- (-0.08, \yp);
+      \node[anchor=east] at (-0.10, \yp) {\lbl};
+    }
+    \node[rotate=90, anchor=south, font=\scriptsize] at (-0.82, 1.78) {Weighted errors saved / 100};
+
+    % X ticks for k=1,2,3,5 at x=0.85, 2.35, 3.85, 5.35
+    \foreach \xp/\klbl in {0.85/{1}, 2.35/{2}, 3.85/{3}, 5.35/{5}} {
+      \draw[black!80] (\xp, 0.25) -- (\xp, 0.16);
+      \node[anchor=north] at (\xp, 0.14) {\klbl};
+    }
+    \node[anchor=north, font=\scriptsize] at (3.10, -0.25) {Miss-to-false-block cost ratio ($k$)};
+
+    % Model colors
+    \definecolor{mQwen}{RGB}{31, 97, 141}
+    \definecolor{mMin}{RGB}{192, 86, 33}
+    \definecolor{mGem}{RGB}{27, 128, 97}
+    \definecolor{mOlm}{RGB}{118, 68, 138}
+
+    % Bar half-width = 0.105 (bar width = 0.21, spacing = 0.24)
+    % Zero baseline y0 = 1.3514
+
+    % --- k=1 (x=0.85): centers 0.49, 0.73, 0.97, 1.21 ---
+    % Qwen: -0.091 [-0.255, +0.068] -> y=1.197, ci [0.919, 1.467]
+    \filldraw[fill=mQwen!35, draw=mQwen!90, line width=0.45pt] (0.385, 1.3514) rectangle (0.595, 1.197);
+    \draw[mQwen!80!black, line width=0.75pt] (0.49, 0.919) -- (0.49, 1.467) (0.445, 0.919) -- (0.535, 0.919) (0.445, 1.467) -- (0.535, 1.467);
+    % Ministral: +0.076 [-0.152, +0.329] -> y=1.480, ci [1.094, 1.909]
+    \filldraw[fill=mMin!35, draw=mMin!90, line width=0.45pt] (0.625, 1.3514) rectangle (0.835, 1.480);
+    \draw[mMin!80!black, line width=0.75pt] (0.73, 1.094) -- (0.73, 1.909) (0.685, 1.094) -- (0.775, 1.094) (0.685, 1.909) -- (0.775, 1.909);
+    % Gemma: -0.106 [-0.274, +0.060] -> y=1.172, ci [0.887, 1.453]
+    \filldraw[fill=mGem!35, draw=mGem!90, line width=0.45pt] (0.865, 1.3514) rectangle (1.075, 1.172);
+    \draw[mGem!80!black, line width=0.75pt] (0.97, 0.887) -- (0.97, 1.453) (0.925, 0.887) -- (1.015, 0.887) (0.925, 1.453) -- (1.015, 1.453);
+    % Olmo: 0.000 [0.000, 0.000]
+    \draw[mOlm!90!black, line width=1.1pt] (1.105, 1.3514) -- (1.315, 1.3514);
+
+    % --- k=2 (x=2.35): centers 1.99, 2.23, 2.47, 2.71 ---
+    % Qwen: +0.068 [-0.238, +0.388] -> y=1.467, ci [0.948, 2.009]
+    \filldraw[fill=mQwen!35, draw=mQwen!90, line width=0.45pt] (1.885, 1.3514) rectangle (2.095, 1.467);
+    \draw[mQwen!80!black, line width=0.75pt] (1.99, 0.948) -- (1.99, 2.009) (1.945, 0.948) -- (2.035, 0.948) (1.945, 2.009) -- (2.035, 2.009);
+    % Ministral: -0.167 [-0.429, +0.091] -> y=1.068, ci [0.625, 1.506]
+    \filldraw[fill=mMin!35, draw=mMin!90, line width=0.45pt] (2.125, 1.3514) rectangle (2.335, 1.068);
+    \draw[mMin!80!black, line width=0.75pt] (2.23, 0.625) -- (2.23, 1.506) (2.185, 0.625) -- (2.275, 0.625) (2.185, 1.506) -- (2.275, 1.506);
+    % Gemma: +0.068 [-0.212, +0.352] -> y=1.467, ci [0.992, 1.948]
+    \filldraw[fill=mGem!35, draw=mGem!90, line width=0.45pt] (2.365, 1.3514) rectangle (2.575, 1.467);
+    \draw[mGem!80!black, line width=0.75pt] (2.47, 0.992) -- (2.47, 1.948) (2.425, 0.992) -- (2.515, 0.992) (2.425, 1.948) -- (2.515, 1.948);
+    % Olmo: +0.159 [-0.300, +0.606] -> y=1.621, ci [0.843, 2.378]
+    \filldraw[fill=mOlm!35, draw=mOlm!90, line width=0.45pt] (2.605, 1.3514) rectangle (2.815, 1.621);
+    \draw[mOlm!80!black, line width=0.75pt] (2.71, 0.843) -- (2.71, 2.378) (2.665, 0.843) -- (2.755, 0.843) (2.665, 2.378) -- (2.755, 2.378);
+
+    % --- k=3 (x=3.85): centers 3.49, 3.73, 3.97, 4.21 ---
+    % Qwen: -0.129 [-0.563, +0.307] -> y=1.133, ci [0.397, 1.872]
+    \filldraw[fill=mQwen!35, draw=mQwen!90, line width=0.45pt] (3.385, 1.3514) rectangle (3.595, 1.133);
+    \draw[mQwen!80!black, line width=0.75pt] (3.49, 0.397) -- (3.49, 1.872) (3.445, 0.397) -- (3.535, 0.397) (3.445, 1.872) -- (3.535, 1.872);
+    % Ministral: +0.061 [-0.429, +0.553] -> y=1.455, ci [0.625, 2.288]
+    \filldraw[fill=mMin!35, draw=mMin!90, line width=0.45pt] (3.625, 1.3514) rectangle (3.835, 1.455);
+    \draw[mMin!80!black, line width=0.75pt] (3.73, 0.625) -- (3.73, 2.288) (3.685, 0.625) -- (3.775, 0.625) (3.685, 2.288) -- (3.775, 2.288);
+    % Gemma: -0.099 [-0.473, +0.252] -> y=1.184, ci [0.550, 1.778]
+    \filldraw[fill=mGem!35, draw=mGem!90, line width=0.45pt] (3.865, 1.3514) rectangle (4.075, 1.184);
+    \draw[mGem!80!black, line width=0.75pt] (3.97, 0.550) -- (3.97, 1.778) (3.925, 0.550) -- (4.015, 0.550) (3.925, 1.778) -- (4.015, 1.778);
+    % Olmo: +0.137 [-0.250, +0.522] -> y=1.584, ci [0.928, 2.236]
+    \filldraw[fill=mOlm!35, draw=mOlm!90, line width=0.45pt] (4.105, 1.3514) rectangle (4.315, 1.584);
+    \draw[mOlm!80!black, line width=0.75pt] (4.21, 0.928) -- (4.21, 2.236) (4.165, 0.928) -- (4.255, 0.928) (4.165, 2.236) -- (4.255, 2.236);
+
+    % --- k=5 (x=5.35): centers 4.99, 5.23, 5.47, 5.71 ---
+    % Qwen: +0.493 [-0.118, +1.080] -> y=2.187, ci [1.151, 3.181]
+    \filldraw[fill=mQwen!35, draw=mQwen!90, line width=0.45pt] (4.885, 1.3514) rectangle (5.095, 2.187);
+    \draw[mQwen!80!black, line width=0.75pt] (4.99, 1.151) -- (4.99, 3.181) (4.945, 1.151) -- (5.035, 1.151) (4.945, 3.181) -- (5.035, 3.181);
+    % Ministral: +0.561 [+0.041, +1.079] -> y=2.302, ci [1.421, 3.180]
+    \filldraw[fill=mMin!35, draw=mMin!90, line width=0.45pt] (5.125, 1.3514) rectangle (5.335, 2.302);
+    \draw[mMin!80!black, line width=0.75pt] (5.23, 1.421) -- (5.23, 3.180) (5.185, 1.421) -- (5.275, 1.421) (5.185, 3.180) -- (5.275, 3.180);
+    \node[anchor=south, font=\tiny, text=mMin!90!black] at (5.23, 3.17) {$\dagger$};
+    % Gemma: +0.349 [-0.101, +0.839] -> y=1.943, ci [1.180, 2.773]
+    \filldraw[fill=mGem!35, draw=mGem!90, line width=0.45pt] (5.365, 1.3514) rectangle (5.575, 1.943);
+    \draw[mGem!80!black, line width=0.75pt] (5.47, 1.180) -- (5.47, 2.773) (5.425, 1.180) -- (5.515, 1.180) (5.425, 2.773) -- (5.515, 2.773);
+    % Olmo: -0.182 [-0.442, +0.067] -> y=1.043, ci [0.602, 1.465]
+    \filldraw[fill=mOlm!35, draw=mOlm!90, line width=0.45pt] (5.605, 1.3514) rectangle (5.815, 1.043);
+    \draw[mOlm!80!black, line width=0.75pt] (5.71, 0.602) -- (5.71, 1.465) (5.665, 0.602) -- (5.755, 0.602) (5.665, 1.465) -- (5.755, 1.465);
+
+    % Zero baseline on top of bars
+    \draw[black!70, line width=0.65pt] (0, 1.3514) -- (6.20, 1.3514);
+
+    % Legend B (bar swatches)
+    \filldraw[fill=mQwen!35, draw=mQwen!90, line width=0.45pt] (0.28, -0.85) rectangle (0.50, -0.71);
+    \node[anchor=west] at (0.55, -0.78) {Qwen2.5};
+
+    \filldraw[fill=mMin!35, draw=mMin!90, line width=0.45pt] (1.78, -0.85) rectangle (2.00, -0.71);
+    \node[anchor=west] at (2.05, -0.78) {Ministral 3};
+
+    \filldraw[fill=mGem!35, draw=mGem!90, line width=0.45pt] (3.48, -0.85) rectangle (3.70, -0.71);
+    \node[anchor=west] at (3.75, -0.78) {Gemma 4};
+
+    \filldraw[fill=mOlm!35, draw=mOlm!90, line width=0.45pt] (4.95, -0.85) rectangle (5.17, -0.71);
+    \node[anchor=west] at (5.22, -0.78) {Olmo 3};
+  \end{scope}
+\end{tikzpicture}
+\caption{Diagnostic decomposition of filler gains and shared-threshold review value on CAD. \textbf{Panel A}: Net correction difference (per 100 matched targets) between Neutral-Filler (\ArmFiller) and matched-flip controls preserving observed per-fold, per-action flip counts (all 95\% intervals against near-threshold flipping include zero). \textbf{Panel B}: Weighted errors saved (per 100 CAD targets) by 655 nested parent-review calls over a zero-call No-Parent (\ArmNone) baseline sharing the exact same cost-tuned first-pass threshold $t_0(k)$, shown as grouped bars with unadjusted 95\% paired thread intervals. $^{\dagger}$Sole unadjusted positive cell (Ministral 3 at $k=5$), whose 16-comparison Bonferroni-adjusted interval spans zero ($[-0.194, +1.384]$).}
+\label{fig:followup}
+\end{figure*}

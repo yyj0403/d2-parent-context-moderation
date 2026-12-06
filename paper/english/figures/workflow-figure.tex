@@ -1,0 +1,73 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >=Stealth,
+  box/.style={draw=black!65, rounded corners=2.5pt, fill=white, align=center, inner sep=4pt, line width=0.55pt},
+  arm/.style={draw=black!55, rounded corners=2pt, fill=white, align=left, inner xsep=3.5pt, inner ysep=2.2pt, line width=0.5pt, minimum width=3.35cm, anchor=west},
+  panel1/.style={draw=blue!45!black!55, fill=blue!4, rounded corners=4pt, line width=0.6pt},
+  panel2/.style={draw=orange!65!black!55, fill=orange!5, rounded corners=4pt, line width=0.6pt},
+  panel0/.style={draw=black!35, fill=black!3, rounded corners=4pt, line width=0.6pt},
+  arr/.style={->, line width=0.7pt, black!70}
+]
+
+  % ==================== LEFT PANEL: PASS 1 ====================
+  \draw[panel0] (0, 0) rectangle (3.55, 5.15);
+  \node[font=\scriptsize\bfseries, text=black!85, anchor=north] at (1.775, 5.05) {Stage 1: First-Pass Scoring};
+
+  \node[box, minimum width=3.05cm] (p1_in) at (1.775, 4.10) {Target comment $x_i$\\[-1pt]{\tiny\texttt{PARENT: null}}};
+  \node[box, minimum width=3.05cm, fill=blue!6] (p1_llm) at (1.775, 2.70) {Same open-weight LLM\\[-1pt]{\tiny Qwen / Ministral / Gemma / Olmo}};
+  \node[box, minimum width=3.05cm] (p1_out) at (1.775, 1.05) {First-pass action $a_{0i}$\\[-1pt]Margin $m_{0i}=\ell(\texttt{H})-\ell(\texttt{N})$\\[-1pt]{\tiny Fixed benchmark label $y_i$}};
+
+  \draw[arr] (p1_in) -- (p1_llm);
+  \draw[arr] (p1_llm) -- (p1_out);
+
+  % ==================== TOP-RIGHT PANEL: AUDIT 1 ====================
+  \draw[panel1] (4.25, 2.75) rectangle (15.65, 5.15);
+  \node[font=\scriptsize\bfseries, text=blue!55!black, anchor=north west] at (4.40, 5.07) {Audit 1: Input Sensitivity \& Mechanism (Frozen 610-item CAD lists)};
+
+  % 4 arms stacked cleanly
+  \node[arm] (a0) at (4.45, 4.35) {\textbf{None}: Same-batch No-Parent};
+  \node[arm] (a1) at (4.45, 3.88) {\textbf{True}: True-Parent};
+  \node[arm] (a2) at (4.45, 3.41) {\textbf{Swap}: Wrong-Parent};
+  \node[arm, draw=blue!60!black, fill=blue!8] (a4) at (4.45, 2.94) {\textbf{Filler}: Neutral-Filler ($\Delta\text{tok}{=}0$)};
+
+  % Middle evaluation box
+  \node[box, minimum width=3.25cm, minimum height=1.55cm] (aud1_mid) at (9.90, 3.65) {\textbf{Same-batch paired}\\ \textbf{4-arm scoring}\\[2pt]{\tiny Equal-cost net corrections}\\{\tiny Filler$-$None, Filler$-$True, Swap$-$None}};
+
+  % Right decomposition box
+  \node[box, minimum width=3.25cm, minimum height=1.55cm, fill=white] (aud1_end) at (13.80, 3.65) {\textbf{Mechanism decomposition}\\[2pt]{\tiny Matched-flip controls:}\\{\tiny Random vs.\ Near-threshold}\\{\tiny Margin shift $\Delta m$ vs.\ flips}};
+
+  \draw[arr] (a0.east) -- ++(0.25,0) |- (aud1_mid.west);
+  \draw[arr] (a1.east) -- ++(0.25,0) |- (aud1_mid.west);
+  \draw[arr] (a2.east) -- ++(0.25,0) |- (aud1_mid.west);
+  \draw[arr] (a4.east) -- ++(0.25,0) |- (aud1_mid.west);
+  \draw[arr] (aud1_mid.east) -- (aud1_end.west);
+
+  % ==================== BOTTOM-RIGHT PANEL: AUDIT 2 ====================
+  \draw[panel2] (4.25, 0) rectangle (15.65, 2.45);
+  \node[font=\scriptsize\bfseries, text=orange!60!black, anchor=north west] at (4.40, 2.37) {Audit 2: Budgeted Review vs.\ Fair Single-Pass Baseline (CAD 5\%, $B{=}655$ calls)};
+
+  % Shared threshold node
+  \node[box, minimum width=2.80cm, minimum height=1.35cm, fill=orange!10] (t0) at (5.85, 1.02) {\textbf{Shared threshold}\\$t_0(k)$ on outer folds\\[1pt]{\tiny $k \in \{1,2,3,5\}$}};
+
+  % Two competing tracks
+  \node[box, minimum width=4.05cm, minimum height=0.72cm] (zero) at (10.10, 1.50) {\textbf{Zero-call baseline} (0 extra calls)\\[-1pt]{\tiny Apply $t_0(k)$ to all targets}};
+  \node[box, minimum width=4.05cm, minimum height=0.82cm, draw=orange!65!black, fill=orange!8] (rev) at (10.10, 0.56) {\textbf{Two-pass review} ($B{=}655$ \textbf{True} calls)\\[-1pt]{\tiny Share $t_0(k)$; Block First / Nested 66-rule CV}};
+
+  % Final weighted error node
+  \node[box, minimum width=2.55cm, minimum height=1.35cm] (eval2) at (14.15, 1.02) {\textbf{Paired comparison}\\[2pt]{\tiny Weighted error}\\$\mathrm{FP} + k\,\mathrm{FN}$\\{\tiny (5,000 thread draws)}};
+
+  \draw[arr] (t0.east) -- ++(0.25,0) |- (zero.west);
+  \draw[arr] (t0.east) -- ++(0.25,0) |- (rev.west);
+  \draw[arr] (zero.east) -- ++(0.22,0) |- (eval2.west);
+  \draw[arr] (rev.east) -- ++(0.22,0) |- (eval2.west);
+
+  % ==================== CONNECTORS FROM STAGE 1 ====================
+  \draw[arr, line width=0.85pt] (3.55, 3.65) -- (4.25, 3.65);
+  \draw[arr, line width=0.85pt] (3.55, 1.02) -- (4.25, 1.02);
+
+\end{tikzpicture}
+\caption{Overview of our paired auditing framework. \textbf{Stage 1} scores every target comment without context (No-Parent / \ArmNone) to record its initial action and decision margin under a fixed benchmark label. \textbf{Audit 1} (top right) tests input sensitivity on each model's frozen 610-item CAD list via four same-batch arms---including Neutral-Filler (\ArmFiller) matched to True-Parent (\ArmTrue)'s exact token count---and decomposes filler gains against matched-flip random and near-threshold controls. \textbf{Audit 2} (bottom right) tests the operational value of 655 parent-review calls against a zero-call baseline that shares the exact same cost-tuned first-pass threshold $t_0(k)$ across asymmetric error costs.}
+\label{fig:workflow}
+\end{figure*}

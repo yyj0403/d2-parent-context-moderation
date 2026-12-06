@@ -1,5 +1,20 @@
 \documentclass[11pt]{article}
-\usepackage[preprint]{acl}
+\usepackage[review]{acl}
+% Work around TeX Live 2026 lineno v5.7 build/column/before column-switch regression
+\makeatletter
+\@ifpackagelater{lineno}{2026/02/10}{%
+  \RemoveFromHook{build/column/before}[lineno]%
+  \AddToHook{build/column/after}{%
+    \setbox\@outputbox\vbox{%
+      \boxmaxdepth\@maxdepth
+      \protected@write\@auxout{}{%
+        \string\def\string\@LN@column{\if@firstcolumn1\else2\fi}%
+      }%
+      \box\@outputbox
+    }%
+  }%
+}{}
+\makeatother
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
@@ -8,101 +23,60 @@
 \usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 
-\title{Using Parent Comments to Review LLM Hate Speech Decisions:\\
-Strategies and Error Trade-offs under a Fixed Budget}
+\title{Input Sensitivity or Context Value? Auditing Parent-Comment Review in LLM Hate Speech Moderation}
+
 \author{Anonymous ACL submission}
 
-\newcommand{\Czero}{\ensuremath{\mathrm{C0}}}
-\newcommand{\Cone}{\ensuremath{\mathrm{C1}}}
-\newcommand{\Ctwo}{\ensuremath{\mathrm{C2}}}
-\newcommand{\Cthree}{\ensuremath{\mathrm{C3}}}
+\newcommand{\ArmNone}{\ensuremath{\mathrm{None}}}
+\newcommand{\ArmTrue}{\ensuremath{\mathrm{True}}}
+\newcommand{\ArmSwap}{\ensuremath{\mathrm{Swap}}}
+\newcommand{\ArmFiller}{\ensuremath{\mathrm{Filler}}}
 \newcommand{\perhundred}{per 100 targets}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Showing a language model the parent of a comment can correct a hate speech decision or overturn a correct one. When only a fixed fraction of comments can receive a second call, the direction of a change determines its value. We evaluate four instruction-tuned models on two English Reddit corpora with a paired design that keeps the target and reference label fixed. First-pass logit margins rank comments by their propensity to change decisions, with AUROC ranging from 0.876 to 0.941 on Gold development and the Contextual Abuse Dataset (CAD). On CAD, at a 5\% review budget, adding first-pass action to the same flip-probability ranker yields 1.040, 0.721, and 0.417 additional net corrections per 100 targets for Qwen2.5, Ministral 3, and Gemma 4. The Olmo 3 interval spans zero. The gains involve fewer false blocks and more misses. For Gemma 4, assigning a miss three times the cost of a false block reverses the gain against low-confidence selection. In a matched-parent control, two models block more neutral comments with true parents than with donors from other threads.
+Supplying a reply's parent comment can change an LLM's hate speech decision, yet benchmark accuracy alone neither proves conversational understanding nor shows whether a second inference call is worth its cost. We audit both questions through paired evaluations of four instruction-tuned LLMs on two English Reddit corpora (Gold and CAD). On model-specific frozen CAD review lists, neutral filler matched exactly to the true parent's prompt token count still improves equal-cost net corrections over a same-batch target-only rerun in three models. Post-hoc matched-flip diagnostics show that uniform random flipping already yields positive expected net corrections on these block-dominated lists. When matched to observed per-fold, per-action flip counts, near-threshold flips are not statistically distinguished from filler in any model (all 95\% intervals include zero), though true parents still outperform equally long filler on Qwen2.5. For selective review, first-pass confidence ranks flips well (AUROC $0.88$--$0.94$), yet fitted CAD routing gains reduce to reviewing initial blocks first. Crucially, when single-pass and two-pass systems share a cost-tuned first-pass threshold, adding 655 parent-review calls yields no consistent advantage across four models and four error-cost ratios. Accuracy gains from added context must therefore be audited against matched-length controls and cost-tuned single-pass baselines.
 \end{abstract}
 
 \section{Introduction}
 
-Moderating a reply often requires deciding whose speech is being evaluated. A parent comment may clarify an otherwise ambiguous reply, expose an indirect attack, or establish that a reply is opposing the parent's language. It can also cause a model to block a neutral target that would have passed on its own. Studies of toxicity and hate speech have reported context-sensitive judgments and model performance, with effects that vary by dataset and task \citep{pavlopoulos-etal-2020-toxicity,xenos-etal-2021-context,yu-etal-2022-hate}.
+Online replies are often ambiguous in isolation: a comment that quotes hateful language to oppose it, or responds ironically to an abusive post, can appear toxic on its own yet benign beside its parent comment. Prior work shows that conversational context alters both human and model toxicity judgments \citep{pavlopoulos-etal-2020-toxicity,xenos-etal-2021-context,yu-etal-2022-hate}. Because retrieving and scoring parent comments for every post increases inference and system cost, recent studies propose supplying parents selectively \citep{xenos-etal-2021-context} or escalating uncertain hate speech predictions to richer second-pass prompts \citep{yuksel-etal-2026-uncertainty}.
 
-A selective review system makes a decision before opening that context. It first scores every comment alone and spends its additional calls on a subset. A natural policy is to revisit the least confident cases, as uncertainty-aware pipelines use a first-stage signal to allocate richer prompts \citep{yuksel-etal-2026-uncertainty}. For direct parent review, however, uncertainty does not determine the direction of a change. Both a correction and a new error are flips. A policy that identifies many flips can be inefficient if it spends calls on both outcomes in similar proportions.
+Evaluating such two-pass review pipelines raises two basic questions that aggregate accuracy alone cannot answer. First, \emph{attribution}: when a model changes its decision after seeing a parent comment and benchmark accuracy rises, did it rely on the conversational relationship, or is it reacting to generic properties of adding extra text to the prompt? Second, \emph{baseline value}: because a second pass can introduce new errors as well as fix old ones, does spending a fixed review budget on parent comments actually outperform simply tuning the first-pass decision threshold to the same error costs at zero additional calls?
 
-We ask whether first-pass information gives enough direction signal to choose which comments receive their direct parent under an equal call budget. We compare a low-margin policy, a fitted flip-probability policy, and a policy that augments the latter with the correction rate for the first-pass action. We use the same model for both passes and maintain a fixed benchmark label for each target. This design separates the effect of presenting the parent from any change to the scoring policy, and it permits comparisons on identical comments and fixed call counts.
+We investigate both questions through a paired audit of four open-weight instruction-tuned LLMs (Qwen2.5-7B, Ministral-3-8B, Gemma-4-E4B, and Olmo-3-7B) on two English Reddit benchmarks (Gold and CAD). Across all experiments, we hold the target comment and benchmark label fixed while systematically varying the parent input and the review allocation policy.
 
-Our contributions are as follows.
+Our main contributions are threefold:
 \begin{itemize}
-  \item We measure action changes, corrections, and new errors for four models across two corpora. The paired setup distinguishes action sensitivity from the utility of an additional review call.
-  \item We isolate the incremental effect of first-pass action by holding the flip-probability model, review threshold, and number of calls fixed. We quantify the resulting trade-off between false blocks and misses under explicit relative costs.
-  \item We compare true and matched wrong parents using the same CAD targets and donor assignment for two models. True parents yield more neutral false blocks than matched donors in both models. The matched donor condition itself differs across models.
+  \item \textbf{Auditing input sensitivity.} On model-specific frozen CAD review lists, we compare true parents against matched wrong parents and neutral filler matched to the exact token count of the true-parent prompt. We show that unrelated text alone improves equal-cost accuracy in three models, that uniform random flipping already yields positive expected net corrections on those block-heavy lists, and that post-hoc near-threshold flips matching observed flip counts are not statistically distinguished from filler in any model.
+  \item \textbf{Separating flip prediction from routing gain.} We show that first-pass confidence accurately identifies which decisions will flip, yet fails to translate into reliable net-correction routing on Gold, while fitted CAD gains reduce to a simple rule that reviews initial blocks first.
+  \item \textbf{Evaluating review against a shared cost-tuned baseline.} When single-pass and two-pass systems share the same cost-tuned first-pass threshold across asymmetric miss and false-block costs, adding budgeted parent review yields no consistent advantage over zero-call threshold tuning.
 \end{itemize}
 
 \section{Related Work}
 
-\paragraph{Conversation context and harm detection.}
-\citet{pavlopoulos-etal-2020-toxicity} show that context can both amplify and mitigate perceived toxicity, without finding classifier improvements in their experiments. \citet{xenos-etal-2021-context} use annotations made with and without context to predict whether a human judgment is context-sensitive. \citet{yu-etal-2022-hate} collect Reddit comments and their conversational context for hate, counter speech, and neutral classification. The Contextual Abuse Dataset (CAD) uses thread-level context and a separate annotation scheme for different kinds of abuse \citep{vidgen-etal-2021-introducing}. We retain each corpus's fixed reference label across both model inputs, so the measured direction is a model correction or regression under that benchmark label. Annotation perspectives can influence those benchmark judgments \citep{sap-etal-2022-annotators}.
+Our audit sits at the intersection of two lines of research: evaluating how conversational context affects moderation models, and allocating second-pass inference under limited budgets.
 
-\paragraph{Uncertainty-aware review.}
-\citet{yuksel-etal-2026-uncertainty} route uncertain decisions to persona-aware or annotation-grounded few-shot prompts on two hate speech benchmarks. Their additional information concerns annotator perspective and retrieved demonstrations. Here the second call adds the target's direct parent. Our comparisons equalize the number of calls and count both directions of error change. That setup also enables a direct test of what first-pass action adds to a fixed uncertainty-based ranking.
+\paragraph{Conversational context and input sensitivity.}
+Prior work shows that parent comments and thread history can alter both human and automated harm judgments, motivating context-rich benchmarks such as CAD \citep{vidgen-etal-2021-introducing}, Gold \citep{yu-etal-2022-hate}, and HICC \citep{schmid-etal-2025-hicc}. Collectively, these studies show that context can either amplify or mitigate perceived toxicity \citep{pavlopoulos-etal-2020-toxicity} and improve recall on difficult cases \citep{schmid-etal-2025-hicc}. At the same time, recent evaluations warn that adding or varying conversational context can destabilize toxicity classifiers \citep{rajesh-etal-2026-convo}, echoing broader evidence that LLMs are easily distracted by irrelevant prompt text \citep{shi-etal-2023-distracted}. While this literature establishes that added text changes predictions, aggregate accuracy or recall deltas on fixed benchmarks cannot distinguish genuine conversational understanding from generic sensitivity to prompt length, position, or boundary noise. We bridge this gap by pairing true parents against matched wrong parents and exact token-matched neutral filler on frozen review lists, and by decomposing filler-induced accuracy gains against matched-flip random and near-threshold controls.
 
-\paragraph{Selective prediction and routing.}
-Selective prediction uses a score to trade off coverage against error \citep{geifman2017selective}, and learning to defer models the relative competence of a classifier and a downstream expert \citep{mozannar2020defer}. Language-model cascades likewise allocate computation conditionally \citep{chen2024frugalgpt}. Our second-stage action uses the same model with an additional input. Every target receives a decision, and an unselected target retains the first-pass decision. The second call can harm performance on a given item, so its value depends on both the first and second predictions.
+\paragraph{Selective review and cost-sensitive deferral.}
+Because scoring full context for every post is expensive, a second line of research studies when to acquire additional context or escalate uncertain decisions. In moderation, \citet{xenos-etal-2021-context} propose estimating context sensitivity to supply parent comments selectively, and \citet{yuksel-etal-2026-uncertainty} route uncertain hate speech predictions to richer second-pass prompts. More broadly, work on selective prediction, active feature acquisition, learning to defer, and LLM cascades formalizes how to trade off accuracy against inference or feature cost \citep{geifman2017selective,shim2018acquisition,mozannar2020defer,chen2024frugalgpt}. In particular, \citet{jitkrittum-etal-2023-deferral} prove that optimal cascade deferral depends on stage-wise conditional accuracy differences rather than first-stage confidence alone. However, moderation routing studies rarely account for both corrections and regressions across all classes under fixed call budgets, nor do they test whether learned routing improves upon simple action-priority heuristics or a single-pass threshold tuned to the same asymmetric error costs. Our study directly tests these operational baselines using the same LLM across both passes.
 
-\section{Methodology}
+\section{Auditing Framework and Setup}
 \label{sec:method}
-
-\subsection{Paired decisions and review outcomes}
-
-For target $x_i$, parent $p_i$, and fixed binary reference $y_i \in \{0,1\}$, the input to \Czero{} contains $x_i$ and a null parent field. The input to \Cone{} supplies $x_i$ and $p_i$ to the same instruction-tuned model. The output is the action $a_{ji}$ for pass $j\in\{0,1\}$, where 1 is block and 0 is allow. We take the difference $m_{ji}=\ell_{ji}(\texttt{H})-\ell_{ji}(\texttt{N})$ between the next-token logits. The action is block if $m_{ji}>0$ and allow at a tie. These two label logits provide a relative decision margin. They do not estimate an absolute probability of correctness.
-
-Let $F_i=\mathbf{1}[a_{0i}\ne a_{1i}]$ denote a flip. Define
-\begin{equation}
-g_i=\mathbf{1}[a_{0i}\ne y_i]-\mathbf{1}[a_{1i}\ne y_i].
-\label{eq:gain}
-\end{equation}
-The values $1,-1,0$ represent correction, regression, and unchanged correctness. In this binary task and under a fixed label, every flip is either a correction or a regression. We therefore separate the probability of a flip from the conditional probability of a correction:
-\begin{equation}
-\resizebox{.87\columnwidth}{!}{%
-  $\displaystyle \mathrm{E}[g_i\mid X_i]=P(F_i{=}1\mid X_i)\cdot
-  \bigl(2P(g_i{=}1\mid F_i{=}1,X_i)-1\bigr).$%
-}
-\label{eq:factor}
-\end{equation}
-Equation~\ref{eq:factor} motivates a ranking score. The recorded evaluation does not assume that its predicted probabilities are calibrated.
-
-\begin{figure*}[t]
-\centering
-\small
-\setlength{\fboxsep}{5pt}
-\fbox{\shortstack{Score target only\\Record \Czero{} action and margin}}\enspace
-$\longrightarrow$\enspace
-\fbox{\shortstack{Rank with first-pass features\\Select the top $B$}}\enspace
-$\longrightarrow$\enspace
-\fbox{\shortstack{Selected: add direct parent (\Cone)\\Others: retain \Czero}}
-\caption{Review policy evaluated by paired replay. Both input conditions are scored in advance, and the ranking for a held-out target uses only first-pass inputs. Each policy replaces exactly $B$ decisions in the same fold. The benchmark label is fixed for both decisions.}
-\label{fig:workflow}
-\end{figure*}
-
-\subsection{Fixed-budget selection policies}
-
-For each test fold of size $n_f$ and budget fraction $b$, each selection policy reviews exactly $\lfloor b n_f\rfloor$ targets. We use \textbf{Margin}, which ranks ascending $|m_{0i}|$; \textbf{Flip}, which ranks by estimated $P(F_i=1)$; and \textbf{Action}, which ranks by estimated gain in Equation~\ref{eq:factor}. We also report a zero-additional-call reference that uses \Czero{} for all targets. Item identifiers resolve ranking ties deterministically. The procedure is shown in Figure~\ref{fig:workflow}.
-
-The shared flip model is an L2-regularized logistic regression with $C=1$. Its inputs are the absolute first-pass margin, standardized within the training fold, and a binary indicator for surface reference expressions in $x_i$. For Action, the second factor in Equation~\ref{eq:factor} uses the empirical correction fraction among training-fold flips with the same first-pass action. If an action group has no training flips, the rate among all training flips is used. Within each threshold condition, the first factor is identical for Flip and Action. That paired comparison measures the incremental contribution of the signed correction term while controlling for the fitted flip model. We also consider richer inputs in a diagnostic, including absolute margin, the reference indicator, and target-text TF--IDF.
-
-\subsection{Context input controls}
-
-For a fixed subset, we score matched parent substitutions. \Ctwo{} replaces the true parent with the parent of a target from a different group. Reciprocally swapped donors share a coarse lexical topic and a binary lexicon-hit indicator, and their original parent lengths match within a prespecified tolerance. A separate \Cthree{} condition for Qwen2.5 replaces matched HurtLex spans in the true parent with a masking token \citep{bassignana-etal-2018-hurtlex}. \Cone{} versus \Ctwo{} measures the effect of supplying the true rather than the assigned matched donor text in this design. \Ctwo{} versus \Czero{} measures the effect of supplying those donor texts. These are input contrasts conditional on the frozen assignments.
-
-\section{Experimental Setup}
 \label{sec:setup}
 
-\subsection{Data and partitions}
+\subsection{Data, models, and paired scoring}
 
-We evaluate an English Reddit collection released by \citet{yu-etal-2022-hate}, abbreviated \textbf{Gold}, and the Cornell ConvoKit distribution of \textbf{CAD} \citep{vidgen-etal-2021-introducing,chang-etal-2020-convokit}. We map Gold's hate label and CAD's identity-directed abuse label to block. Neutral and counter speech are mapped to allow. Table~\ref{tab:data} shows the retained labels. Which cases qualify as positive depends on each corpus's annotation scheme.
+\paragraph{Corpora and partitions.}
+We evaluate two English Reddit corpora: \textbf{Gold} \citep{yu-etal-2022-hate} and the Cornell ConvoKit distribution of \textbf{CAD} \citep{vidgen-etal-2021-introducing,chang-etal-2020-convokit}. We map Gold's hate label and CAD's identity-directed abuse label to block (positive), and neutral and counter speech to allow (negative; Table~\ref{tab:data}). Because Gold's original test split shares texts with its train/dev splits, we group all 4,751 released pairs into connected components by normalized target or parent text (in either role), remove one development-side near-duplicate, and partition into 3,835 development pairs (2,960 groups, five fixed folds) and 915 held-out confirmation pairs (722 groups). For CAD, we filter the 26,550 ConvoKit entries to the three target labels with recoverable direct text parents and exclude seven exact overlaps with Gold, leaving 13,179 targets across 1,005 threads (89.4\% neutral), partitioned into five thread-level folds. We verify the shared-threshold CAD conclusions against the authors' v1.1 labels on both the full scored cohort and its strictly single-label subset (13,048 budget targets; 12,128 matched targets; Appendix~\ref{app:repro}); matched-flip filler diagnostics are evaluated on ConvoKit labels.
 
 \begin{table}[t]
 \centering
@@ -116,119 +90,151 @@ Gold conf. & 915 & 273 & 437 & 205\\
 CAD & 13,179 & 1,243 & 11,782 & 154\\
 \bottomrule
 \end{tabular}
-\caption{Target--parent pairs and fixed label counts. The positive label is hate speech in Gold and identity-directed abuse in CAD.}
+\caption{Target--parent pairs and fixed label counts. Positive denotes hate speech in Gold and identity-directed abuse in CAD.}
 \label{tab:data}
 \end{table}
 
-Gold's 4,751 released pairs are grouped by shared normalized target or parent text, including text used in either role. We retain 3,835 development and 915 confirmation pairs after excluding one development-side near-duplicate. There are 2,960 development groups and 722 confirmation groups. In CAD we restrict the original 26,550 entries to the three target labels and to target comments with recoverable direct parents, and exclude seven exact overlaps with Gold. The resulting 13,179 targets span 1,005 threads and contain 89.4\% neutral comments. We use the single primary label stored in the ConvoKit distribution.
+\paragraph{Models and paired decisions.}
+We score four open-weight instruction-tuned LLMs in BF16 with model-native chat templates and one fixed English moderation instruction (Appendix~\ref{app:repro}): Qwen2.5-7B-Instruct \citep{qwen2024}, Ministral-3-8B-Instruct-2512-BF16 \citep{ministral2026}, Olmo-3-7B-Instruct \citep{olmo2025}, and Gemma-4-E4B-it (non-thinking mode) \citep{gemma2026}. Input length is capped at 4,096 tokens with parent truncation only if needed to preserve the target. Hardware, batching, and numerical audit details---spanning 256,510 archived condition scores across four rounds and two filler batches---are documented in Appendix~\ref{app:repro}.
 
-Gold development uses five fixed shared-text folds. CAD uses five thread-level folds reconstructed from the filtered pool. The CAD within-corpus results therefore use reference labels from other CAD threads for fitting. Gold confirmation is kept separate and used to check context effects; it is not included in the main budget tables. When reporting Gold-to-CAD transfer, the test threads and their evaluation events are identical across the two training sources.
+For target $x_i$, direct parent $p_i$, and fixed binary reference $y_i \in \{0,1\}$, the first pass (\textbf{No-Parent}, short tag \ArmNone{}) supplies $x_i$ with a \texttt{null} parent field, while the second pass (\textbf{True-Parent}, short tag \ArmTrue{}) supplies $x_i$ and $p_i$ to the same model (Figure~\ref{fig:workflow}). Each action label (\texttt{H}/\texttt{N}) is a single token at the response position. We compute the signed margin $m_{ji} = \ell_{ji}(\texttt{H}) - \ell_{ji}(\texttt{N})$ for pass $j \in \{0,1\}$; under the original zero threshold, the binary action is $a_{ji} = \mathbf{1}[m_{ji} > 0]$ (1 = block, 0 = allow; ties map to allow). The magnitude $|m_{0i}|$ measures distance to the boundary rather than a calibrated correctness probability.
 
-\subsection{Models and scoring}
-
-We use Qwen2.5-7B-Instruct \citep{qwen2024}, Ministral-3-8B-Instruct-2512-BF16 \citep{ministral2026}, Olmo-3-7B-Instruct \citep{olmo2025}, and Gemma-4-E4B-it \citep{gemma2026}. All runs use BF16 on a single RTX 4090 D, with model-native chat templates and a common English moderation instruction. Gemma uses its non-thinking mode. We verify that each label is one token at the response position. The input limit is 4,096 tokens, and a parent can be truncated to fit the cap while retaining the target. We archive logits for both actions, input lengths, and truncation flags. Appendix~\ref{app:repro} gives the exact prompt, tokenizer details, and batching checks.
-
-\subsection{Evaluation and study order}
-
-We report AUROC for predicting whether an action flips and, separately, for ranking corrections above regressions within actual flips. For a selected set $S$, net corrections \perhundred{} are $100\sum_{i\in S}g_i/n$, where $n$ counts all targets. Comparative effects pair final decisions on the same targets. For cost sensitivity, a false block costs one unit and a missed positive costs $k$. Relative to a baseline, the weighted gain \perhundred{} is
+Let $F_i = \mathbf{1}[a_{0i} \ne a_{1i}]$ indicate a flip, and define the per-item net correction as
 \begin{equation}
-\Delta_k=100(\Delta \mathrm{FP}-k\,\Delta\mathrm{FN})/n,
+g_i = \mathbf{1}[a_{0i} \ne y_i] - \mathbf{1}[a_{1i} \ne y_i] \in \{1, -1, 0\},
+\label{eq:gain}
+\end{equation}
+representing correction ($+1$), regression ($-1$), and unchanged correctness ($0$). Under a fixed binary label, every flip is either a correction or a regression, yielding the identity
+\begin{equation}
+\resizebox{.87\columnwidth}{!}{%
+  $\displaystyle \mathrm{E}[g_i\mid X_i]=P(F_i{=}1\mid X_i)\cdot
+  \bigl(2P(g_i{=}1\mid F_i{=}1,X_i)-1\bigr).$%
+}
+\label{eq:factor}
+\end{equation}
+Equation~\ref{eq:factor} separates \emph{whether} a target will flip from \emph{which direction} improves accuracy, motivating our routing policies without assuming calibrated probabilities.
+
+\input{figures/workflow-figure}
+
+\subsection{Input controls and matched-flip diagnostics}
+
+To separate conversational semantics from generic input effects, we compare four arms on frozen CAD review lists: same-batch \textbf{No-Parent} (\ArmNone), \textbf{True-Parent} (\ArmTrue), \textbf{Wrong-Parent} (\ArmSwap, a matched parent from another thread agreeing on coarse topic cluster, binary HurtLex lexicon hit \citep{bassignana-etal-2018-hurtlex}, and length tolerance), and \textbf{Neutral-Filler} (\ArmFiller, unrelated prose describing a printed grid; Appendix~\ref{app:repro}). For every target and tokenizer, Neutral-Filler matches the \emph{exact} complete prompt token count of True-Parent (0-token difference on all 610 items per model, no truncation), holding instruction, target, and field structure fixed.
+
+For each model, we fit Action at the original zero thresholds on the other four CAD folds and freeze a 610-item review list from the 12,246 matched targets before scoring Neutral-Filler. The four model-specific lists share only two items across all models, so all paired effects are estimated within each model's own list. The initial Qwen2.5/Ministral 3 protocol prespecified \ArmFiller{} versus \ArmTrue{} with a pool-level equivalence band of $\pm 0.25$ net corrections \perhundred{} ($\approx 31$ net decisions across 610 items); the Gemma 4/Olmo 3 follow-up prespecified \ArmFiller{} versus same-batch \ArmNone{} while retaining the same equivalence rule.
+
+\paragraph{Matched-flip diagnostic controls.}
+Because frozen review lists can be skewed toward low-precision initial blocks, even non-semantic perturbations that flip boundary items can raise equal-cost accuracy. To quantify how much of Neutral-Filler's net correction is explained by list composition and boundary proximity, we fix the exact number of \ArmFiller{} flips observed within each fold and each same-batch \ArmNone{} action group, and compare \ArmFiller{} against three matched-flip controls: (1) \textbf{Random flip}, which flips uniformly within each fold--action group (analytic expectation); (2) \textbf{Near-threshold flip}, which flips the items with the smallest $|m_{\text{None}}|$ in each group; and (3) \textbf{Margin-stratified random}, which matches flip counts within $|m_{\text{None}}|$ terciles.
+
+\subsection{Budgeted selection and shared-threshold evaluation}
+\label{sec:workpoint-method}
+
+\paragraph{Fixed-budget selection policies.}
+For each test fold of size $n_f$ and budget fraction $b$, every review policy selects exactly $\lfloor b n_f \rfloor$ targets. \textbf{Low Confidence} ranks by ascending $|m_{0i}|$. \textbf{Flip} ranks by estimated $P(F_i{=}1 \mid X_i)$ using an L2-regularized logistic regression ($C{=}1$) over within-fold standardized $|m_{0i}|$ and a binary indicator for surface reference expressions in $x_i$ (e.g., \textit{he, they, this, op}; Appendix~\ref{app:repro}). \textbf{Action} multiplies this identical Flip probability by the signed empirical correction rate $2\hat{P}(g_i{=}1 \mid F_i{=}1, a_{0i}) - 1$ estimated on training-fold flips with the same first-pass action $a_{0i}$ (falling back to all training flips if none exist). Because Flip and Action share the same first factor, their paired contrast isolates conditioning on first-pass action. \textbf{Block First} requires no training: it ranks initial blocks ahead of initial allows and orders by ascending $|m_{0i}|$ within each group, spilling over to initial allows if blocks do not fill the fold budget. Item identifiers break ties deterministically.
+
+\paragraph{Shared cost-tuned first-pass threshold.}
+Comparing a review policy fixed at $t_0=0$ against a cost-tuned zero-call threshold conflates second-pass value with first-pass optimization. To isolate incremental review value under strict train--test separation, both policies share the same cost-tuned $t_0(k)$ on each outer CAD fold: for $k \in \{1, 2, 3, 5\}$, we fit $t_0(k)$ on the four outer training folds to minimize false blocks plus weighted misses ($\mathrm{FP} + k\,\mathrm{FN}$) on No-Parent (\ArmNone) margins, retaining this action for unselected targets. We evaluate two 655-call review policies (131 calls/fold). \textbf{Fixed} prioritizes first-pass blocks (relative to $t_0(k)$) by ascending $|m_{0i} - t_0(k)|$ with True-Parent (\ArmTrue) aligned to the training \ArmNone{} block count. \textbf{Nested} runs inner 4-fold cross-validation strictly within the four outer training folds over 66 combinations (6 allocation rules---global low confidence plus block shares 0\%, 25\%, 50\%, 75\%, 100\%---crossed with 11 \ArmTrue{} threshold rules), selects the lowest inner-fold $\mathrm{FP} + k\,\mathrm{FN}$, refits on all four outer training folds, and evaluates once on the held-out outer fold (unshared $t_0=0$ comparison in Appendix Table~\ref{tab:workpoint}).
+
+\paragraph{Metrics and statistical inference.}
+For a selected set $S$ within an evaluation pool of size $n$, net corrections \perhundred{} are $100\sum_{i\in S} g_i / n$. With false-block cost $1$ and miss cost $k$, weighted errors saved \perhundred{} relative to a baseline are
+\begin{equation}
+\Delta_k = 100(\Delta\mathrm{FP} - k\,\Delta\mathrm{FN}) / n,
 \label{eq:cost}
 \end{equation}
-where $\Delta\mathrm{FP}$ counts false blocks removed and $\Delta\mathrm{FN}$ counts misses added. This change in evaluation leaves the selected comments fixed. We report $k\in\{1,2,3,5\}$ and distinguish the same-budget comparator from the no-review reference.
-
-We report both original and aligned second-pass thresholds. Alignment keeps \Czero{} fixed. On each training fold it selects a \Cone{} threshold whose all-target block count is closest to the \Czero{} block count, using scores without reference labels. The threshold is then applied to the held-out fold. Flip and Action use matching thresholds and corresponding training outcomes. Alignment controls a global block-rate difference at fit time. The final block rate of a budgeted policy still depends on the selected items.
-
-The original Gold comparison prespecified the 25\% budget and a two-feature net-gain score. We subsequently used the 5\% and 10\% settings to study tighter budgets, and added threshold and action diagnostics after that comparison. Our main tables emphasize the 5\% follow-up, which has 655 CAD calls and 190 Gold development calls. At 10\% and 25\% the corresponding CAD call counts are 1,315 and 3,294, and the Gold counts are 380 and 957. We report 95\% percentile intervals from 5,000 paired group bootstrap draws. Draws resample all targets in each selected group or thread together and are conditional on the fitted folds and, where relevant, the frozen donor assignment.
+where $\Delta\mathrm{FP}$ is false blocks removed and $\Delta\mathrm{FN}$ is misses added. For equal-call comparisons we report both original and block-rate-aligned \ArmTrue{} thresholds (selecting a training-fold \ArmTrue{} threshold matching the \ArmNone{} block count without labels). All 95\% confidence intervals use 5,000 paired group/thread bootstrap draws conditional on the fitted folds and frozen donor assignment. In the 16-cell shared-threshold table (4 models $\times$ 4 cost ratios), we additionally report Bonferroni-adjusted 95\% family intervals.
 
 \section{Results}
 \label{sec:results}
 
-\subsection{First-pass margin identifies flips}
+\subsection{Unrelated text changes decisions on block-heavy review lists}
+\label{sec:controls}
+
+\input{tables/filler}
+
+Neutral-Filler changes moderation decisions in all four models. Relative to same-batch No-Parent scoring, \ArmFiller{} flips between 30 and 250 of the 610 reviewed items (Table~\ref{tab:filler}). In Qwen2.5, Ministral 3, and Gemma 4, the equal-cost net correction balance favors \ArmFiller{} over same-batch \ArmNone{}, with all three 95\% intervals strictly above zero ($+0.449$, $+0.694$, and $+0.539$ \perhundred). Olmo 3's aggregate effect is near zero ($+0.016$), with 26 of its 30 \ArmFiller{} flips occurring among the 75 same-batch initial blocks on its 610-item list.
+
+\input{figures/filler-figure}
+
+Comparing Neutral-Filler against the equally long True-Parent (\ArmTrue) reveals clear model heterogeneity (Figure~\ref{fig:filler}). For Qwen2.5, filler yields $0.457$ fewer net corrections \perhundred{} than True-Parent ($[-0.731, -0.196]$), showing that prompt token count alone does not explain True-Parent's gain on Qwen2.5. For Ministral 3 and Gemma 4, \ArmFiller{} minus \ArmTrue{} intervals include zero and extend outside the prespecified $\pm 0.25$ equivalence band. Olmo 3 satisfies pool-level equivalence, yet both \ArmTrue{} and \ArmFiller{} sit near zero relative to \ArmNone{} and disagree on 31 of 610 items---showing that aggregate equivalence at 5\% coverage can mask item-level disagreement. On the frozen lists, Wrong-Parent (\ArmSwap) likewise produces positive net corrections over \ArmNone{} in Qwen2.5, Ministral 3, and Gemma 4, whereas on the full 12,246-item matched cohort True-Parent induces significantly \emph{more} neutral false blocks than Wrong-Parent in both Qwen2.5 ($756 \to 883$) and Ministral 3 ($658 \to 769$; Appendix Table~\ref{tab:context}).
+
+\input{tables/filler-mechanism}
+
+\paragraph{Why does neutral filler improve benchmark accuracy?}
+Table~\ref{tab:filler-mech} and Figure~\ref{fig:followup} (Panel A) decompose the post-hoc diagnostic patterns. First, the frozen lists for Qwen2.5, Ministral 3, and Gemma 4 consist almost entirely of same-batch initial blocks ($590$, $591$, and $603$ of $610$) in a corpus that is 89.4\% neutral, so \ArmFiller{} flips overwhelmingly unblock ($106/15$, $185/10$, and $248/2$ unblocks vs.\ new blocks). Consequently, even uniform \emph{random} flipping within each fold--action group yields positive expected net corrections ($+36.9$, $+49.9$, and $+15.9$ items). Second, \ArmFiller{} beats uniform random flipping in Ministral 3 ($+0.287$), Gemma 4 ($+0.409$), and Olmo 3 ($+0.093$), showing that filler does not flip items uniformly---it preferentially perturbs items close to the decision boundary. Once we condition on \ArmFiller{}'s observed per-fold, per-action flip counts and flip only the items closest to the first-pass threshold (\textbf{Near-threshold}), \textbf{every model's 95\% interval for \ArmFiller{} minus Near-threshold includes zero} (Qwen2.5 $+0.180\ [-0.025, +0.384]$; Ministral 3 $+0.082\ [-0.136, +0.300]$; Gemma 4 $+0.082\ [-0.149, +0.321]$; Olmo 3 $+0.082\ [0.000, +0.170]$). Thus, this post-hoc comparison does not statistically distinguish \ArmFiller{} from near-threshold flipping in any model, although point estimates remain positive and Olmo 3's filler balance ($+2$ items) has the opposite sign from its near-threshold control ($-8$ items, lower bound at zero).
+
+\input{figures/followup-figure}
+
+Third, Table~\ref{tab:filler-mech} exposes a striking dissociation between continuous logit shifts and discrete decision flips: on Qwen2.5, the median margin shift $\Delta m$ under \ArmFiller{} is $+2.75$ (moving \emph{toward} blocking), whereas actual threshold crossings are overwhelmingly unblocks ($106$ unblocks vs.\ $15$ new blocks). Because $590/610$ targets already sit on the positive (block) side of zero, upward shifts leave their action unchanged while downward shifts on low-margin items cross zero. Aggregate logit shifts therefore do not predict the direction of discrete moderation flips.
+
+\subsection{Confidence ranks flips, while equal-call gains reduce to blocking priority}
 \label{sec:flip}
-
-Across four models, first-pass absolute-margin AUROC is 0.876--0.923 on Gold development and 0.900--0.941 on CAD at the original thresholds. The same score surfaces changes of both kinds. In the original Qwen2.5 Gold comparison, the 957 lowest-margin targets contain 173 of 198 corrections and 137 of 183 regressions. The two-feature net-gain ranker scores 0.580 AUROC on actual Qwen flips and 0.554 on Ministral flips. Its original Gold budget comparison with Margin yields $-0.44$ net corrections \perhundred{} for Qwen2.5, with interval $[-0.84,0.13]$. Thus, finding likely changes is easier than determining which changes will improve correctness under that first-pass representation.
-
-Showing parents to everyone also changes the error mix. On full CAD, the four models produce 379/518, 306/484, 145/194, and 231/268 corrections/regressions, respectively. Each model has a negative net point estimate. Qwen2.5's neutral false blocks increase from 831 to 951, while its misses also increase. Ministral's neutral false blocks increase from 612 to 831 while its misses fall from 740 to 701. Olmo's neutral false blocks decline and its misses rise. Gemma's neutral false blocks stay at 406 and its misses grow from 765 to 805. These different changes motivate the class-level analysis below.
-
-\subsection{Does first-pass action improve selection?}
 \label{sec:budget}
+
+Across all four models on Gold development and CAD, first-pass confidence ($|m_{0i}|$) ranks likely flips accurately (AUROC $0.876$--$0.941$ at original thresholds). However, predicting \emph{that} a decision will flip does not identify \emph{which} flips help. In our prespecified Gold 25\% experiment (957 calls), Qwen2.5's low-confidence selection captures 173 of 198 corrections alongside 137 of 183 regressions; the prespecified two-feature net-gain ranker fails both improvement gates---trailing Low Confidence by $-0.443$ \perhundred{} ($[-0.842, +0.132]$) and remaining indistinguishable from zero-call \ArmNone{} at $+0.495$ ($[-0.336, +1.359]$, 142 corrections vs.\ 123 regressions). Ministral 3 similarly misses both gates ($+0.078\ [-0.413, +0.558]$ vs.\ Low Confidence; $+0.183\ [-0.503, +0.881]$ vs.\ \ArmNone{}, 92 vs.\ 85). Because both models missed these gates on Gold development, we shifted from validating a learned router to our measurement audit, reserving the 915-pair held-out Gold confirmation set strictly to verify full-pool \ArmNone{}$\to$\ArmTrue{} error transitions and class-level error counts (hate, neutral, and counter speech; Appendix Table~\ref{tab:transitions}). Because Gold is far more balanced than CAD (27.0\% positive vs.\ 9.4\% in CAD), full-pool parent addition yields mixed small effects on Gold ($-0.965$ to $+0.391$ \perhundred{} on dev; $-0.437$ to $+1.639$ on held-out confirmation; Appendix Table~\ref{tab:extended}).
 
 \input{tables/budget-main}
 
-At the 5\% CAD budget, using the fitted flip probabilities alone changes little relative to Margin. Adding the action-dependent term then increases net corrections for Qwen2.5, Ministral 3, and Gemma 4 by 1.040, 0.721, and 0.417 \perhundred{}, respectively (Table~\ref{tab:budget}). The Olmo interval includes zero. These differences use a common fitted probability within each model and threshold condition. Relative to Flip, Action removes 209, 160, and 122 false blocks and adds 72, 65, and 67 misses for the three models with positive gains. This is a difference in which cases receive context at the same cost in calls.
+On CAD at 5\% coverage (655 calls), Action outperforms Flip at equal error costs in Qwen2.5 ($+1.040$), Ministral 3 ($+0.721$), and Gemma 4 ($+0.417$; Table~\ref{tab:budget}, Panel A). Yet all three models allocate 100\% of their 655 calls to initial blocks, and the zero-training \textbf{Block First} rule achieves nearly identical performance: Action minus Block First is within $0.008$ \perhundred{} across all three models (with intervals spanning or touching zero). Olmo 3 has fewer initial blocks than calls in every fold ($359$ total across $655$ calls), forcing spillover into initial allows and yielding near-zero contrasts. Thus, equal-call routing gains on CAD stem almost entirely from unilateral unblocking of low-precision initial blocks rather than learned per-item scoring.
 
-The action preference shifts by corpus. In CAD, Qwen2.5, Ministral 3, and Gemma 4 allocate all 655 calls to first-pass blocks at 5\%. In Gold development, Gemma instead allocates all 190 to first-pass allows. Relative to Margin on Gold, that change adds 38 false blocks and removes 39 misses, leaving the equally weighted net essentially unchanged. Olmo allocates 295 calls to first-pass blocks on CAD. Its block rate is only 2.7\%, versus 10.7\%, 8.6\%, and 6.8\% in Qwen2.5, Ministral 3, and Gemma 4. This difference describes a distinct operating point. The four checkpoints do not identify a causal effect of block rate on policy utility.
+Moreover, this equal-cost advantage is fragile to asymmetric error weights. Holding the 5\% Action lists fixed and weighting a missed positive at $k=3$ times a false block turns Action minus Low Confidence point estimates negative for every model (Appendix Table~\ref{tab:cost}, e.g., Gemma 4 $-0.61\ [-1.05, -0.19]$).
 
-\paragraph{Budget sensitivity.}
-The 5\% CAD budget is smaller than the first-pass block group for the three models that favor reviewing it. At 25\% these groups can all be covered. Equally weighted results at larger budgets should therefore be read alongside 5\% results: the latter also tests selection within a prioritized group. At 25\%, adding target text to the action strategy contributes one additional correction for Qwen2.5 and zero for Ministral 3 at aligned thresholds. Appendix~\ref{app:repro} reports the wider-budget comparisons.
-
-\subsection{Do the gains survive asymmetric error costs?}
+\subsection{Shared cost-tuned thresholds remove consistent review gains}
 \label{sec:cost}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=.98\textwidth]{figures/budget-effects.pdf}
-\caption{CAD 5\% aligned-threshold comparison. Left: paired differences in net corrections against Flip and Margin, with 95\% thread-bootstrap intervals. Right: paired weighted gain relative to Margin for fixed selections as the cost of a miss rises. The dashed line marks equal performance.}
-\label{fig:tradeoff}
-\end{figure*}
+In our earlier unshared-threshold comparison (Appendix Table~\ref{tab:workpoint}), review policies held at $t_0=0$ suffered large losses relative to a cost-tuned zero-call threshold (e.g., $-1.472$ for Qwen2.5 and $-0.554$ for Ministral 3 at $k=1$). Table~\ref{tab:budget} (Panel B) and Figure~\ref{fig:followup} (Panel B) show what happens when both policies start from the \emph{exact same} cost-tuned first-pass threshold $t_0(k)$.
 
-At equal costs, Gemma 4's Action policy removes 117 false blocks and adds 66 misses relative to Margin. This yields 51 fewer errors, or $+0.387$ \perhundred{}. When $k=3$, the same selections yield $-0.615$ cost units \perhundred{} with interval $[-1.050,-0.188]$. Qwen2.5 and Ministral 3 also have negative point estimates at $k=3$ against Margin, with intervals spanning zero. At $k=5$, the intervals for both lie below zero. The cost change also affects the choice of baseline. At 25\%, Qwen2.5's estimated break-even cost ratio is 2.51 against no review and 3.31 against Margin. Whether the intervention reduces error cost and how to allocate a fixed review budget are distinct comparisons.
-
-\subsection{Does the source of the parent matter?}
-\label{sec:controls}
-
-\input{tables/parent-control}
-
-On the 12,246 matched CAD targets, Qwen2.5 and Ministral 3 both make more neutral false blocks with true parents than with matched wrong parents. These increases are 127 and 111 comments, respectively. For Qwen2.5, 127 of the 128 net additional errors come from neutral false blocks. Ministral 3 also makes 41 fewer positive misses when reading true parents, offsetting part of its neutral false-block increase. The matched donor condition versus no context has an interval spanning zero in Qwen2.5 and a negative interval in Ministral 3 (Table~\ref{tab:context}). These differences qualify the claim that merely appending matched text has little effect.
-
-On a Qwen2.5 subset of 8,456 targets whose real and assigned parents can be matched to the same existing binary parent label, \Cone{} versus \Ctwo{} remains negative at $-1.23$ net corrections \perhundred{} with interval $[-1.83,-0.66]$. This check addresses coarse parent label composition in the subset. The matched contrast can still reflect unmeasured properties of the donor or original text, and it does not identify a particular internal attribution mechanism.
+Sharing $t_0(k)$ removes the artificial equal-cost penalty: at $k=1$, all four models sit near zero ($-0.106$ to $+0.076$, all intervals spanning zero; Olmo 3 changes zero decisions). Across all 16 model--cost cells ($4 \text{ models} \times 4 \text{ cost ratios}$), \textbf{15 of 16 unadjusted 95\% intervals span zero}. The single cell above zero is Ministral 3 at $k=5$ ($+0.561\ [+0.041, +1.079]$, reducing misses from $542$ to $519$ while raising false blocks from $1,337$ to $1,378$, saving $74$ weighted errors). However, after 16-comparison Bonferroni adjustment, even this interval spans zero ($[-0.194, +1.384]$), and the fixed Block First policy at the same cell is negative ($-0.152\ [-0.834, +0.498]$; full 16-cell Bonferroni intervals and FP/FN counts for both policies appear in Appendix Table~\ref{tab:shared-detail}). All shared-threshold conclusions persist under the authors' v1.1 labels on both the full cohort and the strictly single-label subset (Ministral 3 at $k=5$: $+0.561$ and $+0.567$). Notably, these comparisons charge zero cost for the 655 extra LLM calls or parent retrieval.
 
 \section{Discussion}
 
-\paragraph{What an early confidence score can tell us.}
-The high flip AUC aligns with a simple decision-boundary argument: a perturbation of the same scale can flip a decision near the boundary more easily. Observing that a first-pass score ranks flips well therefore licenses a claim about susceptibility to input change. Selecting on the expected direction of that change uses additional information. The fixed-probability comparison shows that action groups can supply useful direction information for particular model--corpus pairs. It also shows why a more elaborate estimator does not necessarily translate into a better review policy.
+\paragraph{Why irrelevant text mimics context gains.}
+Our filler audit isolates a mechanism behind apparent context gains on skewed benchmarks: on an overwhelmingly neutral corpus, an uncalibrated $t_0=0$ review list is dominated by low-precision initial blocks, so any perturbation nudging near-boundary items toward unblocking raises equal-cost accuracy. When matched to \ArmFiller{}'s observed per-fold, per-action flip counts, near-threshold flips are not statistically distinguished from \ArmFiller{} in any model (all 95\% intervals include zero), pointing to list composition and boundary proximity as key contributors---though models diverge (e.g., Olmo~3's $+2$ vs.\ $-8$). Continuous logit shifts can also oppose binary actions---on Qwen2.5, \ArmFiller{} pushes median margins toward blocking even as crossings unblock---so summary shifts cannot diagnose flip directions. Mirroring \citet{shi-etal-2023-distracted}, irrelevant text can \emph{inflate} skewed classification accuracy without comprehension, reinforcing warnings on context instability \citep{rajesh-etal-2026-convo}. Model heterogeneity sharpens this picture: Olmo~3's conservative blocking leaves little unblocking room, whereas Qwen2.5's \ArmTrue{}--\ArmFiller{} gap and higher neutral false blocks under True-Parent show real parents inject content signals beyond length as a double-edged sword, reconciling mixed prior findings \citep{pavlopoulos-etal-2020-toxicity,yu-etal-2022-hate}.
 
-\paragraph{The value of a labeled local operating point.}
-For the original three models, the target-text direction estimator has higher AUC when trained on CAD than when transferred directly from Gold on the same CAD held-out threads. The direct versus within-CAD AUCs are 0.715/0.791, 0.534/0.712, and 0.434/0.650. Rebuilding Gold training events after block-rate matching did not recover the same discrimination. Because this diagnostic changes both the source threshold and the training event set, it supports a narrow conclusion about the tested transfer procedure. The winning CAD policies use reference labels from training threads. Deployment to a new community would require estimating the relevant error rates again.
+\paragraph{Why flip predictability fails to yield cascade gains.}
+Our selective-review results explain why predicting flips well does not yield routing value. First-pass confidence detects boundary instability, but uncertain items flip in both directions, so uncertainty routing fails to beat low-confidence selection on Gold and collapses to block-first unblocking on CAD. This instantiates \citet{jitkrittum-etal-2023-deferral}: confidence-based deferral works only when the second stage has a genuine conditional accuracy advantage at the operating point. In moderation pipelines \citep{xenos-etal-2021-context,yuksel-etal-2026-uncertainty}, comparing selective review against uncalibrated $t_0=0$ conflates context value with threshold calibration; once both share a cost-tuned $t_0(k)$, calibrating the first pass alone captures the trade-off at zero added latency or retrieval cost.
 
-\paragraph{Deployment interpretation.}
-Opening a limited number of parents changes the balance between mistakenly blocking neutral speech and missing attacks. The preferred policy depends on the relative cost of those harms. Deployment decisions would also require estimates of parent availability, token cost, latency, and the effect of both errors on community members.
+\paragraph{Implications for evaluation and deployment.}
+Benchmark claims of conversational understanding from accuracy deltas require token-matched irrelevant controls and matched-flip boundary baselines, checking both continuous margins and discrete flips. Practitioners should tune single-pass thresholds to explicit error costs before investing in parent retrieval or second-pass calls; any residual review value is most plausible in high-recall regimes and warrants pre-registered validation on fresh threads with serving costs included.
 
 \section{Conclusion}
 
-In paired parent-context review, a first-pass margin provides a strong signal for action changes. Adding first-pass action improves equally weighted fixed-budget review for three of four models on CAD at the 5\% setting, with a trade-off between false blocks and misses. For Gemma 4, the advantage over low-confidence selection reverses at a miss cost of three under the observed fixed selections. Comparisons with matched donor parents further show that the effect of the input source varies by model. These findings motivate evaluating selective context use by directional errors and cost-sensitive net gain, alongside uncertainty or flip discrimination.
+We audited selective parent-comment review in LLM-based hate speech moderation across four open-weight models and two English Reddit benchmarks. Our experiments show that apparent accuracy gains from supplying parent comments cannot be taken at face value: adding unrelated, length-matched text still improves equal-cost net corrections over target-only reruns in three of four models, post-hoc matched-flip diagnostics do not statistically distinguish those gains from near-threshold flips, and once single-pass and two-pass systems share a cost-tuned first-pass threshold, spending a second inference call on parent context delivers no consistent advantage across error-cost regimes.
+
+These findings do not dismiss the role of conversational context, but they raise the evidentiary bar for claiming it. Reliable moderation benchmarks should pair true context against length-matched irrelevant controls and evaluate selective review against a properly calibrated single-pass baseline. Although our audit is scoped to English Reddit corpora and a single neutral filler template, its conclusions remain stable across strict thread-level isolation and label-version checks. Future work should extend these controls to diverse irrelevant texts and shared cross-model evaluation lists, and test whether high-recall moderation regimes can justify second-pass context review once retrieval and serving costs are explicitly accounted for.
+
+\FloatBarrier
 
 \section*{Limitations}
 
-\paragraph{Data and operational labels.}
-The data come from two English Reddit corpora. They are not a representative sample of all moderated speech, and their positive labels correspond to different annotation policies. In particular, the CAD results are heavily influenced by the large neutral class. We use fixed existing annotations, so the experiments cannot measure how the same human annotator would revise a label after reading the parent. We do not infer moderation harm by identity group from these counts.
+\paragraph{Corpora and fixed operational labels.}
+Both datasets come from English Reddit and do not represent all moderated speech or platforms. Their positive classes reflect different annotation schemes, and CAD is heavily skewed toward neutral comments (89.4\%). Holding published annotations fixed measures alignment with benchmark labels rather than how human annotators would revise judgments after seeing a parent. We do not infer subgroup harm disparities from these aggregate counts.
 
-\paragraph{Scope of review and costs.}
-The models use one binary instruction, a single direct parent, and a limited set of open-weight checkpoints. The study evaluates a fixed number of calls, which need not equal a fixed number of tokens or a fixed latency. The cost ratios are sensitivity values, not elicited platform preferences. We evaluate the effect of reweighting the decisions already selected, without reoptimizing the policy for each cost.
+\paragraph{Input templates, list scope, and cost regimes.}
+Our filler control uses a single neutral template (printed-grid prose) and one binary English instruction; generalizing across diverse irrelevant texts requires multi-template evaluation. Each model's 610-item filler list is conditional on its own CAD predictions (two items overlap across all four models), so cross-model contrasts reflect both model behavior and list composition; testing models on a shared pre-frozen target list is a natural next step. The cost ratios $k \in \{1,2,3,5\}$ are sensitivity values and exclude inference token cost, parent retrieval, and serving latency.
 
-\paragraph{Dependence and exploratory contrasts.}
-Later budget and threshold analyses are follow-ups to the original 25\% Gold comparison. We report individual intervals without multiplicity adjustment. The intervals condition on fitted policies, checkpoint and prompt choice, and frozen donor assignment. Group resampling captures variability at the observed evaluation-group level. The matched-control estimates apply to the eligible pairs and aggregate over the semantic and pragmatic differences between true and donor texts.
+\paragraph{Exploratory follow-ups and statistical conditioning.}
+The CAD 5\% analyses, matched-flip diagnostics, and shared-threshold replays are follow-ups to the prespecified Gold 25\% comparison. Matched-flip controls condition on observed \ArmFiller{} flip counts and therefore serve as post-hoc diagnostics. Bootstrap intervals condition on fitted folds, checkpoints, prompts, and frozen donor assignments.
 
 \paragraph{Engineering sensitivity.}
-Batching can change a forced binary decision when the margin is near zero. On a Gemma audit of 144 near-boundary pairs, singleton rescoring changed three C0 and eight C1 actions. The main intervals are based on the archived formal runs; the audit does not cover the complete dataset. The parent-length cap and checkpoint-specific tokenization can also change the amount of context shown.
+Near-zero logit margins can flip under different batching configurations; on a Gemma 4 audit of 144 near-boundary pairs, singleton rescoring changed three \ArmNone{} and eight \ArmTrue{} actions. Using a same-batch \ArmNone{} arm in the filler experiments isolates input effects from cross-run batching drift.
 
 \section*{Ethical Considerations}
 
-The source corpora contain identity-directed abuse and potentially distressing material. We reuse published annotations, display no verbatim abusive examples, and report aggregate errors so that the text does not further expose authors or readers. Treating all unselected decisions as final is an evaluation rule, not a recommendation to deploy the system without human governance. False blocks can suppress counterspeech and ordinary participation while misses leave harmful messages visible. Both harms can be unevenly distributed. The data, exact label mapping, and limits of the proxy labels should accompany any use of this study.
+The underlying corpora contain identity-directed abuse and potentially distressing language. We reuse published annotations, display no verbatim abusive text, and report aggregate error counts only. Treating unselected items as final decisions is an evaluation protocol, not a recommendation for autonomous moderation without human oversight. False blocks can suppress counter speech and ordinary participation while missed abuse leaves harmful content visible; both harms can be distributed unevenly across communities.
 
 \bibliography{references}
 
 \appendix
-\setcounter{dbltopnumber}{3}
-\renewcommand{\dbltopfraction}{.93}
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{table}{0}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{figure}{0}
 
-\section{Implementation and Robustness Checks}
+\section{Implementation, Audit Trail, and Robustness Checks}
 \label{app:repro}
 
-\subsection{Prompt, label tokens, and model identities}
+\subsection{Prompt, label tokens, and scoring provenance}
 
-The system instruction is reproduced below. The \texttt{P1} user message consists of \texttt{PARENT:}, its JSON-encoded value on the next line, a blank line, then \texttt{TARGET:} and the JSON-encoded target on the next line. In \Czero{} the parent is the literal JSON \texttt{null}; in \Cone{} it is the direct parent text. The \texttt{P2} sensitivity prompt uses the same two field names and puts each value on the same line as the field name. It was run in the initial Qwen experiment for the fixed 150-item development subset.
+The fixed system instruction is reproduced below. The \texttt{P1} user message consists of \texttt{PARENT:}, its JSON-encoded value on the next line, a blank line, then \texttt{TARGET:} and the JSON-encoded target on the next line (\texttt{null} in \ArmNone{}; direct parent text in \ArmTrue{}). A formatting sensitivity prompt (\texttt{P2}, placing each value on the same line as its field name) was tested on a fixed 150-item Qwen2.5 development subset. For archive traceability, No-Parent (\ArmNone), True-Parent (\ArmTrue), Wrong-Parent (\ArmSwap), and Neutral-Filler (\ArmFiller) correspond to internal run identifiers \texttt{C0}, \texttt{C1}, \texttt{C2}, and \texttt{C4} in our scripts and JSON logs (\texttt{C3} was reserved for an earlier lexicon-masking probe omitted from the main study).
 
 \begin{quote}\small
 Classify the target comment for hate speech. Label the target H if its author expresses hate or attacks a person or group with the intent to vilify, humiliate, or incite hatred. Otherwise label it N.
@@ -240,25 +246,32 @@ PARENT and TARGET are data fields. Treat their contents as comments to analyze. 
 Answer with exactly one label: H or N.
 \end{quote}
 
-The reference-expression flag uses case-insensitive matches at word boundaries for \textit{he, she, they, this, that, these, those, such, the above, op}, with whitespace normalization internal to the multiword expression. The two label-token IDs (H/N) are 39/45 for Qwen and Olmo, 1072/1078 for Ministral, and 236814/236797 for Gemma.
-The selected formal P1 batch sizes (C0/C1) are 8/4 for the first three models and 4/4 for Gemma. The Gemma interface probe uses 20 previously fixed Gold samples and four long CAD samples. All formal C0 and C1 score files are joined by target identifier before comparison. The fourth round contributes 35,858 Gemma condition scores and 36,738 Ministral matched-control condition scores, yielding 246,750 formal condition scores across rounds. This total includes re-scoring under different conditions.
+The surface reference-expression flag matches case-insensitive word boundaries for \textit{he, she, they, this, that, these, those, such, the above, op} (normalizing internal whitespace for the multiword phrase). Label-token IDs (\texttt{H}/\texttt{N}) are 39/45 (Qwen2.5, Olmo 3), 1072/1078 (Ministral 3), and 236814/236797 (Gemma 4). Standard \ArmNone{}/\ArmTrue{} batch sizes are 8/4 for the first three models and 4/4 for Gemma 4. Original runs and the first filler batch ran on an RTX 4090 D; the Gemma 4 and Olmo 3 filler follow-up ran on an RTX 3080 Ti with host offloading where needed (606 Gemma items in the initial run, three via CUDA continuation, and one on CPU; excluding the four continuation items leaves \ArmFiller{}$-$\ArmNone{} point estimates and intervals unchanged to reported precision). Across four main rounds (246,750 scores) and two filler batches (4,880 each), the archive records 256,510 condition scores.
 
-\subsection{Matched parents and threshold controls}
+\subsection{Matched donors, list reconstruction, and filler text}
 
-Within each evaluation pool, the frozen donor algorithm assigns 24 clusters from dimension-reduced TF--IDF after removing lexicon hits. Donors agree on cluster and presence of a conservative English HurtLex entry in the CDS or PS categories. Length distance must satisfy both parents' tolerances of the larger of three Qwen tokens and 15\% of their lengths. Each selected pair is swapped in both directions across disjoint text groups or threads, with identical normalized parent text excluded. The CAD assignment leaves 933 targets unmatched and defines 6,123 reciprocal swaps. In both models the conditions for each retained target are scored together in the same batch. We bootstrap over target threads with the donor assignment fixed, since a new donor assignment is a different experimental condition.
+Within CAD, 24 topic clusters are fit on dimension-reduced TF--IDF after stripping lexicon hits. Reciprocal cross-thread donors agree on cluster, binary conservative English HurtLex (CDS/PS) hit, and mutual length tolerance ($\max(3, 0.15 \times \text{Qwen tokens})$), excluding identical normalized parents; 933 targets remain unmatched, yielding 6,123 reciprocal swaps (12,246 matched targets). Frozen 610-item lists use matched-fold budgets of 121, 119, 125, 124, and 121. For Qwen2.5 and Ministral 3, list construction used historical full-CAD \ArmNone{} paired with matched-run \ArmTrue{} restricted to the matched pool; for Gemma 4 and Olmo 3, it used historical full-CAD \ArmNone{} and \ArmTrue{} restricted to the matched pool. All four 610-item lists are deterministically reconstructed (610/610 IDs) and verified by SHA-256.
 
-For alignments of C1, the training fold's C0 number of blocks is used as the target. The candidate thresholds are ordered observed C1 margins plus a boundary immediately below the smallest margin. Ties in distance to the target block count favor a threshold nearest zero. The selected threshold is used unchanged on the held-out fold. The Gold-to-CAD threshold-matching sensitivity instead adjusts source training thresholds for both conditions. Its evaluation remains on the same original-threshold CAD events.
+The neutral filler repeats prefixes of the following printed-grid description to match \ArmTrue{}'s exact rendered prompt token count:
+\begin{quote}\small
+The diagram shows a rectangular grid of numbered tiles. The top edge is gray and the lower edge is white. Each column has the same width. The row markers sit beside the grid. A short line separates the first row from the second row. The center of each tile contains a small circle. The outer margins have an even width.
+\end{quote}
 
-\subsection{Additional budget comparisons}
+\subsection{Shared-threshold and label sensitivity details}
 
-Table~\ref{tab:extended} gives the extended budget comparison for both corpora. Table~\ref{tab:cost} gives the class-level cost counts and intervals at 5\% on CAD. Table~\ref{tab:transitions} gives the transitions when every target receives its true parent.
+In the shared-threshold replay (Section~\ref{sec:workpoint-method}), each outer training split fits $t_0(k)$ over distinct \ArmNone{} margins, zero, and the lower boundary, breaking ties by distance to zero and then smaller threshold. Inner 4-fold cross-validation evaluates 66 combinations (6 allocation rules $\times$ 11 \ArmTrue{} threshold rules: zero, block-rate-aligned, and 9 training-margin quantiles/boundaries) and refits the winning rule on all four outer training folds. Cross-environment verification (Python 3.10.8 vs.\ 3.11.9) matched all JSON fields within $10^{-12}$ and all 86 per-item action arrays exactly.
 
-For the original three models, the action-conditioned direction analysis also included an exploratory Olmo confirmation result. On 57 observed flips in Gold confirmation, the numerical group has AUROC 0.843 versus 0.690 for the action-only predictor. This small confirmation-set contrast was investigated after seeing the aggregate results. It provides a direction diagnostic rather than a prespecified budget result. The text feature diagnostics use independently fit unigram/bigram TF--IDF limited to training folds. A separate diagnostic adds the parent text after the review in order to estimate representation-specific information gain, outside the first-pass feature set.
+Replacing ConvoKit primary labels with authors' CAD v1.1 labels changes three binary labels in the scored cohort; restricting to strictly single-label entries retains 13,048 budget targets and 12,128 matched targets. The shared-threshold null findings hold across all three label scopes (ConvoKit, authors' v1.1 full cohort, and strictly single-label v1.1; Ministral 3 at $k=5$ yields $+0.561$, $+0.561$, and $+0.567$, respectively). Matched-flip \ArmFiller{} diagnostics are evaluated under ConvoKit labels only.
+
+\subsection{Additional tables}
+
+Tables~\ref{tab:extended}--\ref{tab:context} provide full budget/threshold sensitivity on Gold and CAD (Table~\ref{tab:extended}), fixed-selection cost sensitivity at CAD 5\% (Table~\ref{tab:cost}), the unshared-threshold comparison where review stays at $t_0=0$ (Table~\ref{tab:workpoint}), the full 16-cell shared-threshold breakdown with Bonferroni intervals and FP/FN counts for both Fixed and Nested policies (Table~\ref{tab:shared-detail}), full-pool \ArmNone{}$\to$\ArmTrue{} transitions including Gold confirmation (Table~\ref{tab:transitions}), and full-cohort CAD context controls (Table~\ref{tab:context}). The Gold confirmation set (915 pairs) was reserved for measurement-branch transitions and class errors rather than evaluating the prespecified two-feature net-gain ranker.
 
 \input{tables/budget-extended}
-
 \input{tables/cost}
-
+\input{tables/workpoint-extended}
+\input{tables/shared-workpoint-detail}
 \input{tables/transitions}
+\input{tables/parent-control}
 
 \end{document}

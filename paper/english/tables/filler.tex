@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Model & Initial blocks & True flips & Filler flips & Filler fix/regress & True $-$ None & Swap $-$ None & Filler $-$ None & Filler $-$ True \\
+\midrule
+Qwen2.5 & 610 & 271 & 121 & 88/33 & \shortstack{$+0.906$\\ $[+0.643, +1.178]$} & \shortstack{$+0.988$\\ $[+0.758, +1.222]$} & \shortstack{$+0.449$\\ $[+0.283, +0.615]$} & \shortstack{$-0.457$\\ $[-0.731, -0.196]$} \\
+\addlinespace[4pt]
+Ministral 3 & 610 & 219 & 195 & 140/55 & \shortstack{$+0.661$\\ $[+0.406, +0.919]$} & \shortstack{$+0.596$\\ $[+0.345, +0.845]$} & \shortstack{$+0.694$\\ $[+0.466, +0.922]$} & \shortstack{$+0.033$\\ $[-0.196, +0.271]$} \\
+\addlinespace[4pt]
+Gemma 4 & 610 & 234 & 250 & 158/92 & \shortstack{$+0.359$\\ $[+0.084, +0.621]$} & \shortstack{$+0.376$\\ $[+0.130, +0.632]$} & \shortstack{$+0.539$\\ $[+0.248, +0.823]$} & \shortstack{$+0.180$\\ $[-0.065, +0.435]$} \\
+\addlinespace[4pt]
+Olmo 3 & 81 & 51 & 30 & 16/14 & \shortstack{$-0.073$\\ $[-0.196, +0.048]$} & \shortstack{$-0.024$\\ $[-0.154, +0.100]$} & \shortstack{$+0.016$\\ $[-0.069, +0.101]$} & \shortstack{$+0.090$\\ $[-0.009, +0.199]$} \\
+\bottomrule
+\end{tabular}
+\caption{Paired input contrasts on four model-specific CAD review lists. Each list contains 610 of 12,246 matched targets. Initial blocks refer to the original No-Parent (\ArmNone) run; flip and correction/regression counts use same-batch \ArmNone{} as reference. Short tags denote No-Parent (\ArmNone), True-Parent (\ArmTrue), Wrong-Parent (\ArmSwap), and Neutral-Filler (\ArmFiller). Effects are net corrections per 100 targets in the full matched pool, with 95\% paired thread intervals conditional on the lists and donor assignment.}
+\label{tab:filler}
+\end{table*}

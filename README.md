@@ -1,27 +1,22 @@
-# Budget-Constrained Parent-Context Review for Hate Speech Moderation
+# D2 public replication update
 
-Research artifact for **Using Parent Comments to Review LLM Hate Speech Decisions: Strategies and Error Trade-offs under a Fixed Budget**.
+Paper: **Input Sensitivity or Context Value? Auditing Parent-Comment Review in LLM Hate Speech Moderation**
 
-- [English manuscript](paper/manuscript-en.pdf) and [Chinese manuscript](paper/manuscript-zh.pdf)
-- [English LaTeX](paper/english) and [Chinese LaTeX](paper/chinese)
-- [Reproduction instructions](reproduction/README.md)
-- [Archived aggregate results](d2_experiment/results)
+- [Current English manuscript](paper/manuscript-en.pdf) and [LaTeX source](paper/english)
+- [Earlier Chinese manuscript](paper/manuscript-zh.pdf) and [source](paper/chinese)
+- [Consolidated experiment report](reproduction/followup/experiment_report.md) and [follow-up evidence](reproduction/followup/)
+- [Full pipeline and pinned CPU environment](reproduction/README.md)
 
-A target comment receives an initial moderation decision without the parent. Three policies then allocate the same number of additional calls to comments that can be reviewed with their parent. The policies rank examples by low margin, predicted flip probability, or predicted net gain using the initial action.
+Neutral filler produced decision changes on all four models' own frozen CAD lists. At equal error costs, three models improved relative to the same-batch target-only rerun. The exploratory matched-flip comparison did not distinguish filler from near-threshold flipping at the matched counts. Across four models and four cost ratios, no multiplicity-adjusted interval favored adding 655 parent-review calls.
 
-In CAD at 5% coverage, the initial-action policy yields 1.002, 0.706, and 0.387 extra net corrections per 100 targets over the low-margin policy for Qwen2.5, Ministral 3, and Gemma 4, respectively, under equal error costs after threshold alignment. Olmo 3 yields -0.046, with an interval spanning zero. Gains can disappear as missed positive cases become costlier. The matched-parent control checks when true and matched wrong parents lead to different outcomes.
+## Verify the research artifacts without a GPU
 
-## Verify the main tables without a GPU
+Use Python 3.10 or 3.11 from the repository root.
 
-Use Python 3.10 or 3.11. From the repository root:
-
-```sh
+~~~sh
 python -m pip install -r reproduction/requirements-cpu.txt
 python d2_experiment/replay_public.py
-```
+python d2_experiment/replay_followup.py
+~~~
 
-This refits the numeric routing models on the archived training folds, replays the three selection policies at 5%, 10%, and 25%, and checks 5,000-resample grouped intervals against the stored results. It also verifies the full-parent transition counts and the two CAD matched-parent controls. The scores use synthetic ranks and group numbers. No Reddit text, original source identifiers, model weights, or server logs are needed for this verification.
-
-The [full pipeline](reproduction/README.md) downloads the upstream inputs to rerun data preparation and model inference. Checkpoint availability and access are governed by their providers. The original corpora contain abusive language.
-
-For attribution and dataset details, see the references in the manuscript and [source notes](paper/references-zh.md).
+The two scripts verify the historical analyses and the four-model follow-up, respectively. The follow-up checks frozen-list C4 and matched-flip results and refits the nested shared-threshold policies. See the [follow-up guide](reproduction/followup/README.md) for coverage and input provenance. The full inference pipeline obtains original datasets and checkpoints from the [upstream sources](reproduction/README.md).

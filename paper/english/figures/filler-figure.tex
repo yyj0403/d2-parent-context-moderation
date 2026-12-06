@@ -1,0 +1,58 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \definecolor{cMain}{RGB}{31, 97, 141}
+  \definecolor{cBand}{RGB}{214, 230, 245}
+
+  % x(v) = (v + 0.80) * 4.000; range [-0.80, +0.55] -> [0, 5.40]
+  % Zero line at x = 3.20; Equiv band [-0.25, +0.25] -> [2.20, 4.20]
+  \fill[cBand, opacity=0.75] (2.20, 0.25) rectangle (4.20, 2.85);
+  \node[anchor=north, font=\tiny, text=cMain!85!black] at (3.20, 2.82) {Equiv.\ band ($\pm 0.25$)};
+
+  % Directional cues above plot (cleanly separated from shaded band)
+  \node[anchor=east, font=\tiny, text=black!70] at (3.12, 3.00) {$\leftarrow$ True-Parent (True) better};
+  \node[anchor=west, font=\tiny, text=black!70] at (3.28, 3.00) {Neutral-Filler (Filler) better $\rightarrow$};
+
+  % Zero dashed line
+  \draw[dashed, gray!80, line width=0.6pt] (3.20, 0.25) -- (3.20, 2.85);
+
+  % Axes
+  \draw[black!80, line width=0.6pt] (0, 0.25) -- (5.40, 0.25);
+  \draw[black!80, line width=0.6pt] (0, 0.25) -- (0, 2.85);
+
+  \foreach \val/\lbl in {-0.75/{-0.75}, -0.50/{-0.50}, -0.25/{-0.25}, 0.00/{0.00}, 0.25/{0.25}, 0.50/{0.50}} {
+    \pgfmathsetmacro{\xp}{(\val + 0.80) * 4.000}
+    \draw[black!80] (\xp, 0.25) -- (\xp, 0.16);
+    \node[anchor=north] at (\xp, 0.14) {\lbl};
+  }
+  \node[anchor=north, font=\scriptsize] at (2.70, -0.26) {Filler minus True (net corrections per 100 targets)};
+
+  % Model rows: Qwen (2.35), Ministral (1.75), Gemma (1.15), Olmo (0.55)
+  \foreach \y/\mlbl in {2.35/{Qwen2.5}, 1.75/{Ministral 3}, 1.15/{Gemma 4}, 0.55/{Olmo 3}} {
+    \draw[black!80] (0, \y) -- (-0.08, \y);
+    \node[anchor=east] at (-0.11, \y) {\mlbl};
+  }
+
+  % Qwen2.5: -0.457 [-0.731, -0.196] -> pt 1.372, [0.276, 2.416]
+  \draw[cMain, line width=1.1pt] (0.276, 2.35) -- (2.416, 2.35);
+  \draw[cMain, line width=0.8pt] (0.276, 2.27) -- (0.276, 2.43) (2.416, 2.27) -- (2.416, 2.43);
+  \fill[cMain] (1.372, 2.35) circle (2.1pt);
+
+  % Ministral 3: +0.033 [-0.196, +0.271] -> pt 3.332, [2.416, 4.284]
+  \draw[cMain, line width=1.1pt] (2.416, 1.75) -- (4.284, 1.75);
+  \draw[cMain, line width=0.8pt] (2.416, 1.67) -- (2.416, 1.83) (4.284, 1.67) -- (4.284, 1.83);
+  \fill[cMain] (3.332, 1.75) circle (2.1pt);
+
+  % Gemma 4: +0.180 [-0.065, +0.435] -> pt 3.920, [2.940, 4.940]
+  \draw[cMain, line width=1.1pt] (2.940, 1.15) -- (4.940, 1.15);
+  \draw[cMain, line width=0.8pt] (2.940, 1.07) -- (2.940, 1.23) (4.940, 1.07) -- (4.940, 1.23);
+  \fill[cMain] (3.920, 1.15) circle (2.1pt);
+
+  % Olmo 3: +0.090 [-0.009, +0.199] -> pt 3.560, [3.164, 3.996]
+  \draw[cMain, line width=1.1pt] (3.164, 0.55) -- (3.996, 0.55);
+  \draw[cMain, line width=0.8pt] (3.164, 0.47) -- (3.164, 0.63) (3.996, 0.47) -- (3.996, 0.63);
+  \fill[cMain] (3.560, 0.55) circle (2.1pt);
+\end{tikzpicture}
+\caption{Neutral-Filler (\ArmFiller) versus True-Parent (\ArmTrue) on each model's frozen list. The horizontal axis shows \ArmFiller{} minus \ArmTrue{} net corrections per 100 matched-pool targets (negative favors True-Parent; positive favors Neutral-Filler). Each row represents a separate model and list. Lines show 95\% paired intervals, with the prespecified $[-0.25,+0.25]$ equivalence band shaded.}
+\label{fig:filler}
+\end{figure}

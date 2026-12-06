@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-29",
+  "status": "Frozen before the shared-workpoint replay and before computing the C4 intervals. The C4 point estimates for two controls were explored on the same data on 2026-11-28. This is an exploratory follow-up on scored CAD data.",
+  "models": ["qwen", "ministral", "gemma4", "olmo"],
+  "bootstrap": {"seed": 20261129, "repetitions": 5000},
+  "c4": {
+    "cohort": "Each model's own 610 frozen targets in the 12246-target CAD matched pool. Model lists share only two targets. ConvoKit label 0 is the positive class.",
+    "contrasts": "C1, C2 and C4 relative to same-batch C0, and C4 relative to C1. Confirm zero margin means allow and exact C1/C4 token length on every selected target.",
+    "controls": "Match the observed C4 count in each cell of frozen fold by same-batch C0 action. Flip uniformly at random in the cell and compute expected net correction per row analytically. Also flip the closest absolute C0 margins first with target-ID tie ordering. Sensitivity: analytic random matching adds tie-preserving within-cell margin thirds with observed order statistic cutpoints at indices floor((n-1)/3) and floor(2*(n-1)/3). These controls use observed aggregate C4 counts and are diagnostic.",
+    "effects": "Report shifts in H minus N and directions separately by C0 action; report correction/regression counts and both pool and selected-list rates. Draw target threads with replacement from the full matched pool, preserving within-thread pairing. Hold the frozen input arms, flips, and matched-count control expectations fixed. Per contrast 95 percent percentile intervals are descriptive."
+  },
+  "workpoint": {
+    "cohort": "All 13179 CAD targets with existing C0/C1 logits and five archived group folds. Primary labels are ConvoKit. Repeat scoring of frozen decisions with author v1.1 same-pool and strict-single-label masks, without refitting.",
+    "cost_ratios": [1, 2, 3, 5],
+    "review_calls_by_fold": [131, 131, 131, 131, 131],
+    "selection_rules_in_tie_order": ["margin", "block_0", "block_25", "block_50", "block_75", "block_100"],
+    "threshold_rules_in_tie_order": ["aligned", "zero", "q05", "q10", "q25", "q50", "q75", "q90", "q95", "below_min", "train_max"],
+    "fit": "At each k both arms share C0 tuned to FP+k*FN on fitting folds using the archived rule. Rank by |C0 margin - tuned threshold| then archived ID rank, round block quota half up, carry vacant slots. Generate C1 thresholds only from fitting folds. Aligned matches the tuned C0 block total in fitting; quantiles use the higher observed score; below_min is nextafter of train min toward negative infinity. Predictions use strict > for blocking.",
+    "validation": "Four inner validations within each outer training set, refitting both thresholds on the other three folds. Sum validation FP+k*FN to choose a threshold rule and quota, ties by threshold order then quota order. Refit both thresholds on the four outer training folds, apply the chosen rules once to the held-out fold. The fixed diagnostic uses block_100 and C1 aligned to tuned C0.",
+    "inference": "Report five-fold pooled paired FP/FN, weighted errors saved per 100 targets and percentile 95 percent thread-bootstrap intervals. Positive favors review. No elicited platform error price; all k are sensitivity values. Treat across model and cost comparisons as descriptive and report also simultaneous primary intervals using Bonferroni across the 16 nested-vs-zero contrasts. A gain here excludes the price of obtaining a parent and running the additional passes."
+  }
+}

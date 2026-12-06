@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Model & Review policy & $k=1$ & $k=2$ & $k=3$ & $k=5$ \\
+\midrule
+Qwen2.5 & Block First & \shortstack{$-1.472$\\ $[-1.915, -1.015]$} & \shortstack{$+0.228$\\ $[-0.198, +0.670]$} & \shortstack{$+0.159$\\ $[-0.530, +0.870]$} & \shortstack{$-2.413$\\ $[-4.353, -0.578]$} \\
+\addlinespace[3pt]
+Qwen2.5 & Nested allocation & \shortstack{$-1.472$\\ $[-1.915, -1.015]$} & \shortstack{$+0.167$\\ $[-0.307, +0.671]$} & \shortstack{$+0.486$\\ $[-0.157, +1.118]$} & \shortstack{$-0.440$\\ $[-1.706, +0.780]$} \\
+\addlinespace[3pt]
+Ministral 3 & Block First & \shortstack{$-0.554$\\ $[-0.991, -0.118]$} & \shortstack{$+0.046$\\ $[-0.251, +0.328]$} & \shortstack{$-0.220$\\ $[-0.957, +0.519]$} & \shortstack{$-3.665$\\ $[-5.552, -1.919]$} \\
+\addlinespace[3pt]
+Ministral 3 & Nested allocation & \shortstack{$-0.554$\\ $[-0.991, -0.118]$} & \shortstack{$-0.083$\\ $[-0.397, +0.209]$} & \shortstack{$+0.334$\\ $[-0.165, +0.843]$} & \shortstack{$-1.009$\\ $[-2.375, +0.204]$} \\
+\addlinespace[3pt]
+Gemma 4 & Block First & \shortstack{$-0.099$\\ $[-0.383, +0.190]$} & \shortstack{$-0.266$\\ $[-0.666, +0.131]$} & \shortstack{$-1.282$\\ $[-2.366, -0.246]$} & \shortstack{$-6.275$\\ $[-8.176, -4.393]$} \\
+\addlinespace[3pt]
+Gemma 4 & Nested allocation & \shortstack{$-0.099$\\ $[-0.383, +0.190]$} & \shortstack{$-0.326$\\ $[-0.689, +0.007]$} & \shortstack{$-0.144$\\ $[-0.881, +0.561]$} & \shortstack{$-3.134$\\ $[-4.446, -1.905]$} \\
+\addlinespace[3pt]
+Olmo 3 & Block First & \shortstack{$-0.137$\\ $[-0.363, +0.089]$} & \shortstack{$-0.493$\\ $[-0.891, -0.115]$} & \shortstack{$-1.942$\\ $[-2.986, -0.922]$} & \shortstack{$-9.379$\\ $[-12.479, -6.421]$} \\
+\addlinespace[3pt]
+Olmo 3 & Nested allocation & \shortstack{$-0.106$\\ $[-0.318, +0.102]$} & \shortstack{$+0.167$\\ $[-0.104, +0.451]$} & \shortstack{$-0.486$\\ $[-1.312, +0.322]$} & \shortstack{$-6.328$\\ $[-9.124, -3.766]$} \\
+\bottomrule
+\end{tabular}
+\caption{Unshared-threshold sensitivity: review policies fixed at the original No-Parent (\ArmNone) threshold ($t_0=0$) versus a zero-additional-call \ArmNone{} threshold tuned to cost ratio $k$ on the other folds. Review uses 655 calls with True-Parent (\ArmTrue) aligned to the original \ArmNone{} block count. Compare with Table~\ref{tab:budget} (Panel B), where both policies share the cost-tuned $t_0(k)$. Intervals use 5,000 paired thread draws.}
+\label{tab:workpoint}
+\end{table*}

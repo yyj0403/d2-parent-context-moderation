@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Model & \shortstack{Orig./same-batch\\None blocks} & \shortstack{Filler unblocks /\\new blocks} & \shortstack{Median $\Delta m$\\(True / Swap / Filler)} & \shortstack{Net items\\(Filler / Rand. / Near)} & \shortstack{Filler $-$ Random\\(per 100)} & \shortstack{Filler $-$ Near-threshold\\(per 100)} \\
+\midrule
+Qwen2.5 & 610 / 590 & 106 / 15 & $-4.00$ / $-2.75$ / $+2.75$ & $+55$ / $+36.9$ / $+33$ & \shortstack{$+0.148$\\ $[-0.001, +0.296]$} & \shortstack{$+0.180$\\ $[-0.025, +0.384]$} \\
+\addlinespace[4pt]
+Ministral 3 & 610 / 591 & 185 / 10 & $-0.25$ / $-0.38$ / $-0.13$ & $+85$ / $+49.9$ / $+75$ & \shortstack{$+0.287$\\ $[+0.116, +0.459]$} & \shortstack{$+0.082$\\ $[-0.136, +0.300]$} \\
+\addlinespace[4pt]
+Gemma 4 & 610 / 603 & 248 / 2 & $-2.94$ / $-2.56$ / $-2.88$ & $+66$ / $+15.9$ / $+56$ & \shortstack{$+0.409$\\ $[+0.208, +0.612]$} & \shortstack{$+0.082$\\ $[-0.149, +0.321]$} \\
+\addlinespace[4pt]
+Olmo 3 & 81 / 75 & 26 / 4 & $+2.50$ / $+2.25$ / $+1.50$ & $+2$ / $-9.4$ / $-8$ & \shortstack{$+0.093$\\ $[+0.020, +0.170]$} & \shortstack{$+0.082$\\ $[0.000, +0.170]$} \\
+\bottomrule
+\end{tabular}
+\caption{Decomposition of Neutral-Filler (\ArmFiller) flips and margin shifts on the 610-item frozen lists. Unblocks, new blocks, and median margin shifts $\Delta m = m_{\text{arm}} - m_{\text{None}}$ use same-batch No-Parent (\ArmNone) as reference (positive $\Delta m$ moves toward blocking). Matched-flip controls preserve the exact per-fold, per-action flip count observed under \ArmFiller: Random flips uniformly within each group (analytic expectation), and Near-threshold flips items with the smallest $|m_{\text{None}}|$. Differences are per 100 matched-pool targets (12,246) with 95\% paired thread intervals.}
+\label{tab:filler-mech}
+\end{table*}
